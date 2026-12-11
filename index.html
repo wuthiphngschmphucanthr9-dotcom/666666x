@@ -1,0 +1,1266 @@
+<!DOCTYPE html>
+<html lang="th" class="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>666x LUA SHIELD PRO — Mobile Compact Script Locker</title>
+
+    <!-- Google Fonts: Prompt & JetBrains Mono -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;700&family=Prompt:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+
+    <!-- Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Prompt', 'sans-serif'],
+                        mono: ['JetBrains Mono', 'monospace'],
+                    },
+                    colors: {
+                        cyber: {
+                            black: '#050508',
+                            card: '#100f1b',
+                            red: '#ff1e42',
+                            purple: '#9333ea',
+                            cyan: '#00f0ff',
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        :root {
+            --neon-red: #ff1e42;
+            --neon-purple: #9333ea;
+            --neon-cyan: #00f0ff;
+            --bg-black: #050508;
+        }
+
+        *, *::before, *::after {
+            box-sizing: border-box;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        html, body {
+            width: 100%;
+            max-width: 100vw;
+            overflow-x: hidden;
+            margin: 0;
+            padding: 0;
+            background-color: var(--bg-black);
+            color: #f4f4f5;
+            font-family: 'Prompt', sans-serif;
+            font-size: 12.5px;
+            line-height: 1.45;
+        }
+
+        /* Lightweight Mobile Particle Canvas */
+        #cyber-bg-canvas {
+            position: fixed;
+            inset: 0;
+            width: 100vw;
+            height: 100vh;
+            z-index: 0;
+            pointer-events: none;
+        }
+
+        /* Strict Mobile-First Centered Container (460px max, 12px side padding) */
+        .mobile-container {
+            width: 100%;
+            max-width: 460px;
+            margin: 0 auto;
+            padding-left: 12px;
+            padding-right: 12px;
+        }
+
+        /* Compact Cyber Glass Card */
+        .cyber-card {
+            position: relative;
+            width: 100%;
+            background: rgba(16, 15, 27, 0.88);
+            backdrop-filter: blur(14px);
+            -webkit-backdrop-filter: blur(14px);
+            border: 1px solid rgba(147, 51, 234, 0.28);
+            border-radius: 14px;
+            box-shadow: 0 8px 24px rgba(0, 0, 0, 0.75);
+            overflow: hidden;
+        }
+
+        /* Animated Conic Neon Border for Result Card */
+        @property --border-angle {
+            syntax: "<angle>";
+            inherits: true;
+            initial-value: 0deg;
+        }
+
+        @keyframes spin-border-angle {
+            to { --border-angle: 360deg; }
+        }
+
+        .neon-running-border {
+            position: relative;
+            width: 100%;
+            border-radius: 15px;
+            padding: 1.5px;
+            background: conic-gradient(
+                from var(--border-angle),
+                #ff1e42 0%,
+                #9333ea 35%,
+                #00f0ff 60%,
+                #100f1b 80%,
+                #ff1e42 100%
+            );
+            animation: spin-border-angle 3.5s linear infinite;
+            box-shadow: 0 0 18px rgba(255, 30, 66, 0.25);
+        }
+
+        .neon-running-border-inner {
+            background: #0d0c16;
+            border-radius: 13.5px;
+            width: 100%;
+        }
+
+        /* Subtle Glitch Logo */
+        @keyframes glitch-jitter {
+            0%, 94%, 100% { transform: translate(0, 0); }
+            95% { transform: translate(-1.5px, 0.5px); }
+            97% { transform: translate(1.5px, -0.5px); }
+        }
+
+        .glitch-logo {
+            animation: glitch-jitter 3.5s infinite;
+            text-shadow: -1px 0 #ff1e42, 1px 0 #00f0ff;
+        }
+
+        /* Radar Sweep */
+        @keyframes radar-spin {
+            from { transform: rotate(0deg); }
+            to { transform: rotate(360deg); }
+        }
+
+        .radar-sweep {
+            background: conic-gradient(from 0deg, rgba(255, 30, 66, 0.65) 0deg, rgba(147, 51, 234, 0.25) 70deg, transparent 140deg);
+            animation: radar-spin 2.4s linear infinite;
+        }
+
+        /* Laser Scan Beam over Lua Editor */
+        @keyframes laser-scan-move {
+            0% { top: 0%; opacity: 0; }
+            15% { opacity: 1; }
+            85% { opacity: 1; }
+            100% { top: 100%; opacity: 0; }
+        }
+
+        .laser-scanner-beam {
+            position: absolute;
+            left: 0;
+            right: 0;
+            height: 2.5px;
+            background: linear-gradient(90deg, transparent, #00f0ff, #ff1e42, #00f0ff, transparent);
+            box-shadow: 0 0 12px #ff1e42, 0 0 20px #00f0ff;
+            z-index: 20;
+            pointer-events: none;
+            animation: laser-scan-move 0.95s ease-in-out infinite;
+        }
+
+        /* Compact Primary Button (44px height) */
+        .btn-cyber-main {
+            height: 44px;
+            background: linear-gradient(135deg, #ff1e42 0%, #9333ea 100%);
+            box-shadow: 0 4px 16px rgba(255, 30, 66, 0.4);
+            transition: transform 0.15s ease, opacity 0.2s ease;
+        }
+
+        .btn-cyber-main:active:not(:disabled) {
+            transform: scale(0.97);
+        }
+
+        .btn-cyber-main:disabled {
+            opacity: 0.55;
+            cursor: not-allowed;
+        }
+
+        /* Compact Toggle Switch */
+        .cyber-switch {
+            position: relative;
+            width: 40px;
+            height: 22px;
+            border-radius: 9999px;
+            background: #181825;
+            border: 1px solid rgba(147, 51, 234, 0.4);
+            transition: all 0.25s ease;
+            flex-shrink: 0;
+        }
+
+        .cyber-switch-thumb {
+            position: absolute;
+            top: 2px;
+            left: 2px;
+            width: 16px;
+            height: 16px;
+            border-radius: 9999px;
+            background: #71717a;
+            transition: transform 0.25s cubic-bezier(0.34, 1.56, 0.64, 1), background 0.25s ease;
+        }
+
+        input:checked + .cyber-switch {
+            background: rgba(255, 30, 66, 0.3);
+            border-color: #ff1e42;
+        }
+
+        input:checked + .cyber-switch .cyber-switch-thumb {
+            transform: translateX(18px);
+            background: #ff1e42;
+            box-shadow: 0 0 8px #ff1e42;
+        }
+
+        /* Smooth Tab Reveal */
+        @keyframes tab-fade-up {
+            from { opacity: 0; transform: translateY(8px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .tab-animate {
+            animation: tab-fade-up 0.25s ease-out forwards;
+        }
+
+        /* Strict Zero-Overflow Code & Inputs */
+        .code-compact {
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 11.5px;
+            line-height: 1.45;
+            word-break: break-all;
+            overflow-wrap: anywhere;
+            overflow-x: auto;
+        }
+
+        /* Compact Bottom Navigation Bar (58px height) */
+        .bottom-nav-bar {
+            height: 58px;
+            padding-bottom: env(safe-area-inset-bottom, 0px);
+        }
+
+        /* Red Alert Siren Glow */
+        @keyframes siren-pulse {
+            0%, 100% { box-shadow: 0 0 20px rgba(255, 30, 66, 0.45); }
+            50% { box-shadow: 0 0 36px rgba(255, 30, 66, 0.85); }
+        }
+
+        .alert-siren-card {
+            animation: siren-pulse 1.8s infinite ease-in-out;
+        }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col justify-between relative selection:bg-cyber-red selection:text-white">
+
+    <!-- 1. LIGHTWEIGHT MOBILE PARTICLE BACKGROUND -->
+    <canvas id="cyber-bg-canvas"></canvas>
+
+    <!-- COMPACT TOAST CONTAINER -->
+    <div id="toast-container" class="fixed top-3 inset-x-0 z-50 flex flex-col items-center gap-1.5 px-3 pointer-events-none"></div>
+
+    <!-- ========================================================================= -->
+    <!-- 4. FULL-SCREEN 666x SECURITY ALERT VIEW (#alert=... OR PREVIEW BUTTON)    -->
+    <!-- ========================================================================= -->
+    <section id="security-alert-view" class="hidden flex-grow flex flex-col items-center justify-center py-6 relative z-30">
+        <div class="mobile-container">
+            <div class="cyber-card alert-siren-card border-2 border-cyber-red">
+                <!-- Siren Top Strip -->
+                <div class="h-1.5 w-full bg-gradient-to-r from-cyber-red via-cyber-purple to-cyber-red animate-pulse"></div>
+
+                <div class="p-4 space-y-3.5 text-center">
+                    <!-- Compact Radar Warning Emblem -->
+                    <div class="relative w-20 h-20 mx-auto rounded-full bg-cyber-black border-2 border-cyber-red flex items-center justify-center overflow-hidden">
+                        <div class="absolute inset-0 radar-sweep rounded-full"></div>
+                        <div class="relative z-10 w-12 h-12 rounded-xl bg-cyber-black/95 border border-cyber-red flex flex-col items-center justify-center">
+                            <span class="font-mono font-bold text-xs text-cyber-red leading-none">666x</span>
+                            <i data-lucide="shield-alert" class="w-4 h-4 text-white mt-0.5 animate-bounce"></i>
+                        </div>
+                    </div>
+
+                    <!-- Alert Pill -->
+                    <div class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-cyber-red/20 border border-cyber-red text-cyber-red font-mono text-[10px] font-bold">
+                        <span class="w-2 h-2 rounded-full bg-cyber-red animate-ping"></span>
+                        <span>666x SECURITY ALERT // BLOCKED</span>
+                    </div>
+
+                    <!-- Alert Heading -->
+                    <div>
+                        <h1 class="glitch-logo font-bold text-[18px] text-white tracking-wide">
+                            การเข้าถึงถูกปฏิเสธ (ACCESS DENIED)
+                        </h1>
+                        <p class="text-[11px] text-purple-300 font-mono mt-0.5">PROTECTED BY 666x LUA SHIELD PRO</p>
+                    </div>
+
+                    <p class="text-[12.5px] text-zinc-300 leading-relaxed">
+                        ลิงก์นี้ถูกป้องกันการเปิดดูผ่าน <strong class="text-cyber-red">Web Browser</strong> ซอร์สโค้ดต้นฉบับถูกซ่อนไว้ทั้งหมด กรุณานำคำสั่งด้านล่างไปรันในตัวเกมเท่านั้น
+                    </p>
+
+                    <!-- Script Tag -->
+                    <div class="inline-flex items-center gap-1.5 px-3 py-1 rounded-lg bg-cyber-purple/20 border border-cyber-purple/40 text-[11px] font-mono text-purple-200 max-w-full">
+                        <i data-lucide="lock" class="w-3 h-3 text-cyber-red shrink-0"></i>
+                        <span id="alert-script-title" class="truncate font-semibold text-white">666x PROTECTED SCRIPT</span>
+                    </div>
+
+                    <!-- Optional Key Gate -->
+                    <div id="alert-key-gate" class="hidden p-3 rounded-xl bg-cyber-red/10 border border-cyber-red/50 text-left space-y-2">
+                        <div class="text-[12px] font-semibold text-white flex items-center gap-1.5">
+                            <i data-lucide="key-round" class="w-3.5 h-3.5 text-cyber-red"></i>
+                            <span>กรอกรหัส Key เพื่อปลดล็อกคำสั่ง</span>
+                        </div>
+                        <div class="flex gap-1.5">
+                            <input
+                                type="text"
+                                id="alert-key-input"
+                                placeholder="ใส่รหัส Key..."
+                                class="w-full h-[42px] px-3 rounded-lg bg-cyber-black border border-cyber-purple/50 code-compact text-white focus:outline-none focus:border-cyber-red"
+                            >
+                            <button onclick="verifyAlertKeyUnlock()" class="btn-cyber-main px-4 rounded-lg text-white font-semibold text-[12px] shrink-0 flex items-center justify-center gap-1 cursor-pointer">
+                                <i data-lucide="unlock" class="w-3.5 h-3.5"></i>
+                                <span>ยืนยัน</span>
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Executor Loadstring Box -->
+                    <div id="alert-loader-box" class="space-y-2 text-left">
+                        <div class="flex items-center justify-between text-[11px] text-zinc-400">
+                            <span class="font-semibold text-zinc-200">คำสั่งรันใน Executor (loadstring)</span>
+                            <span class="font-mono text-[10px] text-emerald-400">READY</span>
+                        </div>
+                        <textarea
+                            id="alert-loader-textarea"
+                            readonly
+                            rows="2"
+                            class="w-full p-2.5 rounded-lg bg-cyber-black border border-cyber-purple/45 code-compact text-cyber-cyan focus:outline-none resize-none"
+                        ></textarea>
+                        <button onclick="copyTargetValue('alert-loader-textarea', 'คัดลอกคำสั่ง loadstring สำเร็จ!')" class="w-full btn-cyber-main rounded-xl text-white font-semibold text-[12.5px] flex items-center justify-center gap-1.5 cursor-pointer">
+                            <i data-lucide="copy" class="w-4 h-4"></i>
+                            <span>คัดลอกคำสั่งรันในเกม (loadstring)</span>
+                        </button>
+                    </div>
+
+                    <!-- Footer Back Button -->
+                    <div class="pt-2.5 border-t border-zinc-800 flex items-center justify-between text-[11px] text-zinc-400">
+                        <span><strong class="text-cyber-red">666x</strong> LUA SHIELD PRO</span>
+                        <button onclick="closeFullscreenAlert()" class="text-purple-400 hover:text-white font-medium flex items-center gap-1 cursor-pointer">
+                            <i data-lucide="arrow-left" class="w-3 h-3"></i>
+                            <span>กลับหน้าหลัก</span>
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ========================================================================= -->
+    <!-- MAIN MOBILE-FIRST APPLICATION SHELL                                       -->
+    <!-- ========================================================================= -->
+    <div id="main-app-shell" class="flex-grow flex flex-col justify-between pb-[70px] relative z-10">
+
+        <!-- COMPACT TOP HEADER -->
+        <header class="sticky top-0 z-30 bg-[#050508]/90 backdrop-blur-md border-b border-cyber-purple/30">
+            <div class="mobile-container py-2.5 flex items-center justify-between gap-2">
+                <div class="flex items-center gap-2 min-w-0">
+                    <div class="relative w-8 h-8 rounded-lg bg-cyber-black border border-cyber-red flex items-center justify-center overflow-hidden shrink-0">
+                        <div class="absolute inset-0 radar-sweep"></div>
+                        <span class="relative z-10 font-mono font-bold text-[10px] text-white">666x</span>
+                    </div>
+                    <div class="min-w-0">
+                        <div class="flex items-center gap-1">
+                            <h1 class="glitch-logo font-bold text-[18px] leading-tight text-white tracking-tight truncate">
+                                666x LUA SHIELD
+                            </h1>
+                            <span class="px-1.5 py-0.5 rounded bg-cyber-red/20 border border-cyber-red/50 text-cyber-red font-mono font-bold text-[9px] shrink-0">
+                                PRO
+                            </span>
+                        </div>
+                        <p class="text-[10.5px] text-zinc-400 truncate">Mobile Compact Script Locker</p>
+                    </div>
+                </div>
+
+                <!-- Compact Download index.html Button -->
+                <button
+                    onclick="downloadGithubIndexHtml()"
+                    class="h-[34px] px-2.5 rounded-lg bg-cyber-card hover:bg-cyber-purple/25 border border-cyber-purple/50 text-purple-200 text-[11px] font-medium flex items-center gap-1 shrink-0 cursor-pointer transition-colors"
+                    title="ดาวน์โหลด index.html ขึ้น GitHub"
+                >
+                    <i data-lucide="github" class="w-3.5 h-3.5 text-white"></i>
+                    <span>โหลดเว็บ</span>
+                </button>
+            </div>
+        </header>
+
+        <!-- COMPACT WORKSPACE CONTAINER (MAX 460PX, 12PX PADDING) -->
+        <main class="mobile-container flex-grow py-3 space-y-3">
+
+            <!-- ================================================================= -->
+            <!-- TAB 1: ล็อกโค้ด (LOCK CODE)                                       -->
+            <!-- ================================================================= -->
+            <section id="tab-view-0" class="tab-panel tab-animate space-y-3">
+
+                <!-- Script Name & Security Switches Card -->
+                <div class="cyber-card p-3 space-y-2.5">
+                    <div class="flex items-center justify-between">
+                        <h2 class="font-semibold text-[14px] text-white flex items-center gap-1.5">
+                            <i data-lucide="shield" class="w-4 h-4 text-cyber-red"></i>
+                            <span>ตั้งค่าการป้องกันสคริปต์</span>
+                        </h2>
+                        <span class="font-mono text-[10px] text-purple-400">666x ENGINE</span>
+                    </div>
+
+                    <!-- Script Title Input -->
+                    <div>
+                        <label class="text-[11px] text-zinc-400 block mb-1">ชื่อสคริปต์ (Script Name)</label>
+                        <input
+                            type="text"
+                            id="script-title-input"
+                            value="666x VIP HUB — AUTO FARM"
+                            placeholder="ระบุชื่อสคริปต์..."
+                            class="w-full h-[38px] px-3 rounded-lg bg-cyber-black border border-cyber-purple/40 text-[12.5px] text-white focus:outline-none focus:border-cyber-red"
+                        >
+                    </div>
+
+                    <!-- 2-Column Compact Switches Grid -->
+                    <div class="grid grid-cols-2 gap-2">
+                        <label class="flex items-center justify-between gap-1.5 p-2.5 rounded-xl bg-cyber-black/85 border border-zinc-800 cursor-pointer">
+                            <div class="min-w-0">
+                                <div class="text-[11.5px] font-semibold text-white truncate">Anti-Browser</div>
+                                <div class="text-[10px] text-zinc-400 truncate">บล็อกเปิดดูโค้ด</div>
+                            </div>
+                            <input type="checkbox" id="sw-antibrowser" checked class="sr-only">
+                            <div class="cyber-switch"><div class="cyber-switch-thumb"></div></div>
+                        </label>
+
+                        <label class="flex items-center justify-between gap-1.5 p-2.5 rounded-xl bg-cyber-black/85 border border-zinc-800 cursor-pointer">
+                            <div class="min-w-0">
+                                <div class="text-[11.5px] font-semibold text-white truncate">XOR + Base64</div>
+                                <div class="text-[10px] text-zinc-400 truncate">เข้ารหัส + AntiHook</div>
+                            </div>
+                            <input type="checkbox" id="sw-xor" checked class="sr-only">
+                            <div class="cyber-switch"><div class="cyber-switch-thumb"></div></div>
+                        </label>
+                    </div>
+
+                    <!-- Key System Row -->
+                    <div class="p-2.5 rounded-xl bg-cyber-black/85 border border-zinc-800 space-y-2">
+                        <label class="flex items-center justify-between gap-2 cursor-pointer">
+                            <div>
+                                <div class="text-[12px] font-semibold text-white flex items-center gap-1">
+                                    <i data-lucide="key-round" class="w-3.5 h-3.5 text-purple-400"></i>
+                                    <span>Key System (ล็อกรหัสผ่าน)</span>
+                                </div>
+                                <div class="text-[10.5px] text-zinc-400">บังคับใส่ Key ทั้งหน้าเว็บเตือนและตัวเกม</div>
+                            </div>
+                            <input type="checkbox" id="sw-keysystem" onchange="toggleKeyInput()" class="sr-only">
+                            <div class="cyber-switch"><div class="cyber-switch-thumb"></div></div>
+                        </label>
+
+                        <input
+                            type="text"
+                            id="custom-key-input"
+                            value="666X-VIP-KEY"
+                            disabled
+                            placeholder="กำหนดรหัส Key..."
+                            class="w-full h-[36px] px-3 rounded-lg bg-zinc-900 border border-zinc-700 code-compact text-cyber-cyan focus:outline-none focus:border-cyber-red disabled:opacity-40"
+                        >
+                    </div>
+                </div>
+
+                <!-- Lua Code Input Card (150px Height Textarea + Laser Scanner) -->
+                <div class="cyber-card">
+                    <div class="px-3 py-2 bg-cyber-black/95 border-b border-zinc-800 flex items-center justify-between gap-2">
+                        <span class="font-semibold text-[13px] text-white flex items-center gap-1.5">
+                            <i data-lucide="code-2" class="w-4 h-4 text-cyber-red"></i>
+                            <span>วางโค้ด Lua / Luau</span>
+                        </span>
+                        <div class="flex items-center gap-1.5">
+                            <button onclick="loadSampleLua()" class="px-2 py-1 rounded bg-cyber-purple/20 border border-cyber-purple/40 text-purple-200 text-[11px] font-medium cursor-pointer">
+                                ตัวอย่าง
+                            </button>
+                            <button onclick="clearLuaInput()" class="px-2 py-1 rounded bg-zinc-900 border border-zinc-800 text-zinc-400 text-[11px] font-medium cursor-pointer">
+                                ล้าง
+                            </button>
+                        </div>
+                    </div>
+
+                    <div class="relative bg-[#07060e]">
+                        <div id="laser-beam" class="laser-scanner-beam hidden"></div>
+                        <textarea
+                            id="lua-source-input"
+                            spellcheck="false"
+                            placeholder="-- วางโค้ด Lua / Luau ที่นี่..."
+                            class="w-full h-[150px] p-3 bg-transparent code-compact text-zinc-100 focus:outline-none resize-none placeholder:text-zinc-600"
+                        ></textarea>
+                    </div>
+
+                    <div class="px-3 py-1.5 bg-cyber-black/95 border-t border-zinc-800 flex items-center justify-between text-[10.5px] font-mono text-zinc-500">
+                        <span id="lua-char-count">0 ตัวอักษร</span>
+                        <span class="text-purple-400">LUAU / LUA 5.1</span>
+                    </div>
+                </div>
+
+                <!-- Primary Lock & Generate Link Button (44px Height) -->
+                <button
+                    id="btn-lock-script"
+                    onclick="processLockScript()"
+                    class="w-full btn-cyber-main rounded-xl text-white font-semibold text-[13.5px] flex items-center justify-center gap-2 cursor-pointer"
+                >
+                    <i data-lucide="lock" class="w-4 h-4"></i>
+                    <span>ล็อกสคริปต์ & สร้างลิงก์</span>
+                </button>
+            </section>
+
+            <!-- ================================================================= -->
+            <!-- TAB 2: ผลลัพธ์ (OUTPUT & SMART LINK)                               -->
+            <!-- ================================================================= -->
+            <section id="tab-view-1" class="tab-panel hidden space-y-3">
+
+                <!-- Empty State -->
+                <div id="result-empty-box" class="cyber-card p-6 text-center space-y-2.5 border-dashed border-cyber-purple/50">
+                    <div class="w-11 h-11 rounded-xl bg-cyber-red/15 border border-cyber-red/40 flex items-center justify-center mx-auto text-cyber-red">
+                        <i data-lucide="lock-keyhole" class="w-5 h-5"></i>
+                    </div>
+                    <h3 class="font-semibold text-[14px] text-white">ยังไม่มีลิงก์สคริปต์ที่ถูกล็อก</h3>
+                    <p class="text-[12px] text-zinc-400">กลับไปที่แท็บ <strong>"ล็อกโค้ด"</strong> แล้วกดปุ่มล็อกสคริปต์เพื่อสร้างลิงก์</p>
+                    <button onclick="switchTab(0)" class="h-[38px] px-4 rounded-lg bg-cyber-red/20 border border-cyber-red/50 text-cyber-red text-[12px] font-semibold cursor-pointer">
+                        ไปแท็บล็อกโค้ด
+                    </button>
+                </div>
+
+                <!-- Active Result Container -->
+                <div id="result-content-box" class="hidden space-y-3">
+
+                    <!-- Animated Neon Border Card -->
+                    <div class="neon-running-border">
+                        <div class="neon-running-border-inner p-3 space-y-3">
+                            <div class="flex items-center justify-between">
+                                <h2 class="font-semibold text-[14px] text-white flex items-center gap-1.5">
+                                    <i data-lucide="link" class="w-4 h-4 text-cyber-red"></i>
+                                    <span>Smart Link & คำสั่งรันในเกม</span>
+                                </h2>
+                                <span id="result-status-tag" class="font-mono text-[10px] px-2 py-0.5 rounded bg-emerald-500/15 text-emerald-400 border border-emerald-500/30">
+                                    LOCKED
+                                </span>
+                            </div>
+
+                            <!-- Smart Link -->
+                            <div class="space-y-1">
+                                <label class="text-[11px] text-zinc-400 block">ลิงก์ Smart Link (เปิดใน Browser จะขึ้นเตือนภัย 666x)</label>
+                                <div class="flex items-center gap-1.5">
+                                    <input
+                                        type="text"
+                                        id="out-smart-link"
+                                        readonly
+                                        class="w-full h-[40px] px-2.5 rounded-lg bg-cyber-black border border-cyber-red/45 code-compact text-cyber-red focus:outline-none"
+                                    >
+                                    <button onclick="copyTargetValue('out-smart-link', 'คัดลอก Smart Link สำเร็จ!')" class="w-[40px] h-[40px] rounded-lg bg-zinc-900 border border-zinc-700 text-white flex items-center justify-center shrink-0 cursor-pointer" title="คัดลอกลิงก์">
+                                        <i data-lucide="copy" class="w-4 h-4"></i>
+                                    </button>
+                                </div>
+                            </div>
+
+                            <!-- Loadstring Command -->
+                            <div class="space-y-1">
+                                <label class="text-[11px] text-zinc-400 block">คำสั่งรันใน Executor (loadstring)</label>
+                                <textarea
+                                    id="out-loadstring-cmd"
+                                    readonly
+                                    rows="2"
+                                    class="w-full p-2.5 rounded-lg bg-cyber-black border border-cyber-purple/45 code-compact text-cyber-cyan focus:outline-none resize-none"
+                                ></textarea>
+                            </div>
+
+                            <!-- Compact Action Buttons -->
+                            <div class="space-y-2">
+                                <button onclick="copyTargetValue('out-loadstring-cmd', 'คัดลอกคำสั่ง loadstring สำเร็จ!')" class="w-full h-[42px] rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-semibold text-[12.5px] flex items-center justify-center gap-1.5 cursor-pointer">
+                                    <i data-lucide="copy" class="w-4 h-4"></i>
+                                    <span>คัดลอกคำสั่ง loadstring</span>
+                                </button>
+
+                                <button onclick="openFullscreenAlertPreview()" class="w-full btn-cyber-main rounded-xl text-white font-semibold text-[12.5px] flex items-center justify-center gap-1.5 cursor-pointer">
+                                    <i data-lucide="shield-alert" class="w-4 h-4"></i>
+                                    <span>พรีวิวหน้าต่างเตือนภัย 666x เต็มจอ</span>
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Encrypted Lua File Download Card -->
+                    <div class="cyber-card p-3 space-y-2.5">
+                        <div class="flex items-center justify-between">
+                            <span class="font-semibold text-[13px] text-white flex items-center gap-1.5">
+                                <i data-lucide="file-lock-2" class="w-4 h-4 text-purple-400"></i>
+                                <span>โค้ด Lua เข้ารหัส (XOR + Base64)</span>
+                            </span>
+                            <button onclick="copyTargetValue('out-encrypted-lua', 'คัดลอกโค้ดเข้ารหัสแล้ว!')" class="px-2 py-1 rounded bg-cyber-purple/20 border border-cyber-purple/40 text-[11px] text-purple-200 cursor-pointer">
+                                คัดลอก
+                            </button>
+                        </div>
+
+                        <textarea
+                            id="out-encrypted-lua"
+                            readonly
+                            rows="4"
+                            class="w-full p-2.5 rounded-lg bg-[#040407] border border-zinc-800 code-compact text-zinc-300 focus:outline-none resize-none"
+                        ></textarea>
+
+                        <button onclick="downloadEncryptedLuaFile()" class="w-full h-[42px] rounded-xl bg-cyber-purple/25 hover:bg-cyber-purple/35 border border-cyber-purple/50 text-purple-100 font-semibold text-[12.5px] flex items-center justify-center gap-1.5 cursor-pointer">
+                            <i data-lucide="file-down" class="w-4 h-4 text-cyber-red"></i>
+                            <span>ดาวน์โหลดไฟล์ .lua ที่เข้ารหัสแล้ว</span>
+                        </button>
+                    </div>
+                </div>
+            </section>
+
+            <!-- ================================================================= -->
+            <!-- TAB 3: ทดสอบ (DUAL-MODE SIMULATOR)                                -->
+            <!-- ================================================================= -->
+            <section id="tab-view-2" class="tab-panel hidden space-y-3">
+                <div class="cyber-card p-3 space-y-3">
+                    <div>
+                        <h2 class="font-semibold text-[14px] text-white flex items-center gap-1.5">
+                            <i data-lucide="radar" class="w-4 h-4 text-cyber-red"></i>
+                            <span>ทดสอบเปิดลิงก์ (Browser vs Executor)</span>
+                        </h2>
+                        <p class="text-[12px] text-zinc-400 mt-0.5">จำลองผลลัพธ์จริงเมื่อเปิดลิงก์จากเบราว์เซอร์เทียบกับตัวรันเกม</p>
+                    </div>
+
+                    <div class="grid grid-cols-1 gap-2">
+                        <button onclick="runSimulation('browser')" class="p-3 rounded-xl bg-cyber-red/15 border border-cyber-red/60 text-left space-y-1 active:scale-[0.99] transition-transform cursor-pointer">
+                            <div class="flex items-center justify-between text-cyber-red font-semibold text-[12.5px]">
+                                <span class="flex items-center gap-1.5"><i data-lucide="globe" class="w-4 h-4"></i> เปิดผ่าน Web Browser</span>
+                                <span class="font-mono text-[10px] px-2 py-0.5 rounded bg-cyber-red text-white">403 BLOCK</span>
+                            </div>
+                            <p class="text-[11px] text-zinc-300">จำลองคนกดลิงก์ใน Chrome / Safari เพื่อแอบดูโค้ดดิบ</p>
+                        </button>
+
+                        <button onclick="runSimulation('executor')" class="p-3 rounded-xl bg-emerald-500/10 border border-emerald-500/50 text-left space-y-1 active:scale-[0.99] transition-transform cursor-pointer">
+                            <div class="flex items-center justify-between text-emerald-400 font-semibold text-[12.5px]">
+                                <span class="flex items-center gap-1.5"><i data-lucide="gamepad-2" class="w-4 h-4"></i> รันผ่าน Roblox Executor</span>
+                                <span class="font-mono text-[10px] px-2 py-0.5 rounded bg-emerald-600 text-white">200 OK</span>
+                            </div>
+                            <p class="text-[11px] text-zinc-300">จำลองตัวเกมเรียก game:HttpGet() ถอดรหัสและทำงาน</p>
+                        </button>
+                    </div>
+
+                    <!-- Terminal Log Box -->
+                    <div class="rounded-xl bg-[#040407] border border-zinc-800 overflow-hidden">
+                        <div class="px-3 py-1.5 bg-cyber-black border-b border-zinc-800 flex items-center justify-between font-mono text-[10.5px]">
+                            <span class="text-zinc-400">666x FIREWALL LOG</span>
+                            <span id="sim-status-label" class="text-zinc-500">IDLE</span>
+                        </div>
+                        <div id="sim-log-output" class="p-3 code-compact space-y-1.5 min-h-[130px] max-h-[210px] overflow-y-auto text-zinc-400">
+                            <p class="text-zinc-500">> กดปุ่มจำลองด้านบนเพื่อทดสอบการทำงาน...</p>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- ================================================================= -->
+            <!-- TAB 4: ตั้งค่า / GITHUB (CLOUDFLARE WORKER & DEPLOY)               -->
+            <!-- ================================================================= -->
+            <section id="tab-view-3" class="tab-panel hidden space-y-3">
+
+                <!-- Cloudflare Worker URL Config -->
+                <div class="cyber-card p-3 space-y-2.5 border-l-4 border-l-cyber-red">
+                    <div class="flex items-center justify-between">
+                        <h2 class="font-semibold text-[14px] text-white flex items-center gap-1.5">
+                            <i data-lucide="cloud-lightning" class="w-4 h-4 text-cyber-red"></i>
+                            <span>เชื่อมต่อ Cloudflare Worker</span>
+                        </h2>
+                        <button onclick="pingWorkerEndpoint()" class="text-[11px] text-purple-400 hover:underline font-medium cursor-pointer">
+                            ทดสอบลิงก์
+                        </button>
+                    </div>
+
+                    <div>
+                        <label class="text-[11px] text-zinc-400 block mb-1">Cloudflare Worker URL (ถ้ามี)</label>
+                        <input
+                            type="url"
+                            id="cfg-worker-url"
+                            oninput="persistWorkerConfig()"
+                            placeholder="https://666x-shield.yourname.workers.dev"
+                            class="w-full h-[40px] px-3 rounded-lg bg-cyber-black border border-cyber-purple/45 code-compact text-white focus:outline-none focus:border-cyber-red"
+                        >
+                    </div>
+
+                    <button onclick="downloadGithubIndexHtml()" class="w-full h-[42px] rounded-xl bg-zinc-900 hover:bg-zinc-800 border border-cyber-purple/50 text-white font-semibold text-[12.5px] flex items-center justify-center gap-1.5 cursor-pointer">
+                        <i data-lucide="github" class="w-4 h-4"></i>
+                        <span>ดาวน์โหลด index.html ขึ้น GitHub Pages</span>
+                    </button>
+                </div>
+
+                <!-- worker.js Source Code Card -->
+                <div class="cyber-card p-3 space-y-2">
+                    <div class="flex items-center justify-between gap-2">
+                        <div>
+                            <h3 class="font-semibold text-[13px] text-white">โค้ด worker.js (Cloudflare + KV)</h3>
+                            <p class="text-[11px] text-zinc-400">ส่งหน้าเตือน Browser และส่งโค้ด Lua ให้เกม</p>
+                        </div>
+                        <button onclick="copyWorkerScript()" class="h-[34px] px-3 rounded-lg bg-cyber-red/20 border border-cyber-red/50 text-cyber-red text-[11px] font-semibold flex items-center gap-1 shrink-0 cursor-pointer">
+                            <i data-lucide="copy" class="w-3.5 h-3.5"></i>
+                            <span>คัดลอก</span>
+                        </button>
+                    </div>
+
+                    <pre id="worker-js-source" class="p-2.5 rounded-lg bg-[#040407] border border-zinc-800 code-compact text-zinc-300 max-h-[200px] overflow-y-auto">export default {
+  async fetch(request, env) {
+    const url = new URL(request.url);
+    const cors = {
+      "Access-Control-Allow-Origin": "*",
+      "Access-Control-Allow-Methods": "GET, POST, OPTIONS",
+      "Access-Control-Allow-Headers": "Content-Type",
+    };
+    if (request.method === "OPTIONS") return new Response(null, { headers: cors });
+
+    if (request.method === "POST" && url.pathname === "/api/lock") {
+      const body = await request.json();
+      const id = crypto.randomUUID().replace(/-/g, "").slice(0, 10);
+      await env.SCRIPTS_KV.put(`s:${id}`, JSON.stringify({
+        payload: body.payload,
+        hasKey: Boolean(body.hasKey)
+      }));
+      return new Response(JSON.stringify({ url: `${url.origin}/s/${id}.lua` }), {
+        headers: { ...cors, "Content-Type": "application/json" }
+      });
+    }
+
+    if (request.method === "GET" && url.pathname.startsWith("/s/")) {
+      const id = url.pathname.replace("/s/", "").replace(/\.lua$/, "");
+      const raw = await env.SCRIPTS_KV.get(`s:${id}`);
+      if (!raw) return new Response("-- 404 Not Found", { status: 404 });
+
+      const data = JSON.parse(raw);
+      const accept = (request.headers.get("accept") || "").toLowerCase();
+      const ua = (request.headers.get("user-agent") || "").toLowerCase();
+
+      if (accept.includes("text/html") || ua.includes("mozilla/")) {
+        const cmd = `loadstring(game:HttpGet("${url.href}"))()`;
+        return new Response(`<!DOCTYPE html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>666x ALERT</title><style>body{background:#050508;color:#fff;font-family:sans-serif;display:flex;align-items:center;justify-content:center;min-height:100vh;margin:0;padding:16px}.box{max-width:400px;width:100%;background:#100f1b;border:2px solid #ff1e42;border-radius:16px;padding:20px;text-align:center}h2{color:#ff1e42;margin:0 0 8px}code{display:block;background:#040407;padding:10px;border-radius:8px;color:#00f0ff;word-break:break-all;font-size:12px}</style></head><body><div class="box"><h2>⚠️ 666x SECURITY ALERT</h2><p style="font-size:13px;color:#ccc">บล็อกการเข้าถึงจาก Browser กรุณารันในเกม:</p><code>${cmd}</code></div></body></html>`, {
+          status: 403,
+          headers: { "Content-Type": "text/html; charset=utf-8" }
+        });
+      }
+      return new Response(data.payload, { headers: { "Content-Type": "text/plain; charset=utf-8" } });
+    }
+    return new Response(JSON.stringify({ status: "666x WORKER ONLINE" }), { headers: cors });
+  }
+};</pre>
+                </div>
+            </section>
+
+        </main>
+
+        <!-- COMPACT BOTTOM NAVIGATION BAR (58PX HEIGHT, 4 TABS) -->
+        <nav class="bottom-nav-bar fixed bottom-0 inset-x-0 z-40 bg-[#090811]/95 backdrop-blur-md border-t border-cyber-purple/35">
+            <div class="mobile-container h-full grid grid-cols-4 items-center">
+                <button onclick="switchTab(0)" data-tab="0" class="nav-tab-btn h-full flex flex-col items-center justify-center gap-0.5 text-cyber-red font-semibold cursor-pointer">
+                    <i data-lucide="lock" class="w-4 h-4"></i>
+                    <span class="text-[11px]">ล็อกโค้ด</span>
+                </button>
+                <button onclick="switchTab(1)" data-tab="1" class="nav-tab-btn relative h-full flex flex-col items-center justify-center gap-0.5 text-zinc-400 font-medium cursor-pointer">
+                    <i data-lucide="link" class="w-4 h-4"></i>
+                    <span class="text-[11px]">ผลลัพธ์</span>
+                    <span id="nav-result-dot" class="hidden absolute top-2 right-6 w-2 h-2 rounded-full bg-cyber-red animate-ping"></span>
+                </button>
+                <button onclick="switchTab(2)" data-tab="2" class="nav-tab-btn h-full flex flex-col items-center justify-center gap-0.5 text-zinc-400 font-medium cursor-pointer">
+                    <i data-lucide="radar" class="w-4 h-4"></i>
+                    <span class="text-[11px]">ทดสอบ</span>
+                </button>
+                <button onclick="switchTab(3)" data-tab="3" class="nav-tab-btn h-full flex flex-col items-center justify-center gap-0.5 text-zinc-400 font-medium cursor-pointer">
+                    <i data-lucide="settings" class="w-4 h-4"></i>
+                    <span class="text-[11px]">ตั้งค่า/GitHub</span>
+                </button>
+            </div>
+        </nav>
+    </div>
+
+    <!-- ========================================================================= -->
+    <!-- JAVASCRIPT LOGIC: LIGHTWEIGHT PARTICLES, ENCRYPTOR, ROUTER & SIMULATOR    -->
+    <!-- ========================================================================= -->
+    <script>
+        lucide.createIcons();
+
+        // 1. Lightweight Mobile Particle Canvas (24 particles, zero lag)
+        (function initMobileParticles() {
+            const canvas = document.getElementById('cyber-bg-canvas');
+            const ctx = canvas.getContext('2d');
+            let w = canvas.width = window.innerWidth;
+            let h = canvas.height = window.innerHeight;
+
+            window.addEventListener('resize', () => {
+                w = canvas.width = window.innerWidth;
+                h = canvas.height = window.innerHeight;
+            });
+
+            const palette = ['#ff1e42', '#9333ea'];
+            const dots = Array.from({ length: 24 }, () => ({
+                x: Math.random() * w,
+                y: Math.random() * h,
+                vx: (Math.random() - 0.5) * 0.45,
+                vy: (Math.random() - 0.5) * 0.45,
+                r: Math.random() * 1.8 + 0.8,
+                c: palette[Math.floor(Math.random() * palette.length)]
+            }));
+
+            function draw() {
+                ctx.clearRect(0, 0, w, h);
+                for (let i = 0; i < dots.length; i++) {
+                    const p = dots[i];
+                    p.x += p.vx;
+                    p.y += p.vy;
+                    if (p.x < 0 || p.x > w) p.vx *= -1;
+                    if (p.y < 0 || p.y > h) p.vy *= -1;
+
+                    ctx.fillStyle = p.c;
+                    ctx.beginPath();
+                    ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+                    ctx.fill();
+                }
+                requestAnimationFrame(draw);
+            }
+            requestAnimationFrame(draw);
+        })();
+
+        // 2. State & Sample Code
+        const SAMPLE_LUA = `-- 666x VIP HUB Script
+local function RunScript()
+    print("[666x SHIELD] สคริปต์ทำงานสำเร็จ 100%!")
+end
+RunScript()`;
+
+        let appState = {
+            ready: false,
+            title: '',
+            smartLink: '',
+            loadstring: '',
+            encryptedLua: '',
+            rawLua: '',
+            vault: null
+        };
+
+        let activeAlertData = null;
+        const luaInput = document.getElementById('lua-source-input');
+        const charCountEl = document.getElementById('lua-char-count');
+
+        function updateCounter() {
+            charCountEl.textContent = `${luaInput.value.length.toLocaleString()} ตัวอักษร`;
+        }
+        luaInput.addEventListener('input', updateCounter);
+
+        function loadSampleLua() {
+            luaInput.value = SAMPLE_LUA;
+            updateCounter();
+            showToast('โหลดโค้ดตัวอย่างแล้ว', 'info');
+        }
+
+        function clearLuaInput() {
+            luaInput.value = '';
+            updateCounter();
+        }
+
+        function toggleKeyInput() {
+            const on = document.getElementById('sw-keysystem').checked;
+            const inp = document.getElementById('custom-key-input');
+            inp.disabled = !on;
+            if (on) inp.focus();
+        }
+
+        // 3. Smooth Bottom Tab Switching
+        function switchTab(idx) {
+            document.querySelectorAll('.tab-panel').forEach((panel, i) => {
+                if (i === idx) {
+                    panel.classList.remove('hidden', 'tab-animate');
+                    void panel.offsetWidth;
+                    panel.classList.add('tab-animate');
+                } else {
+                    panel.classList.add('hidden');
+                }
+            });
+
+            document.querySelectorAll('.nav-tab-btn').forEach((btn, i) => {
+                if (i === idx) {
+                    btn.classList.add('text-cyber-red', 'font-semibold');
+                    btn.classList.remove('text-zinc-400', 'font-medium');
+                } else {
+                    btn.classList.remove('text-cyber-red', 'font-semibold');
+                    btn.classList.add('text-zinc-400', 'font-medium');
+                }
+            });
+
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        // 4. XOR + Base64 + Anti-Hook Encryptor
+        function encodeXorBase64(text, xorKey) {
+            const bytes = new TextEncoder().encode(text);
+            let bin = '';
+            for (let i = 0; i < bytes.length; i++) {
+                bin += String.fromCharCode(bytes[i] ^ xorKey);
+            }
+            return btoa(bin);
+        }
+
+        function buildEncryptedLua(rawCode, opts) {
+            const xorKey = Math.floor(Math.random() * 180) + 35;
+            const b64 = encodeXorBase64(rawCode, xorKey);
+
+            let keyCheck = '';
+            if (opts.keySystem && opts.customKey) {
+                const safeKey = opts.customKey.replace(/\\/g, '\\\\').replace(/"/g, '\\"');
+                keyCheck = `
+local _K = (getgenv and getgenv().Key) or _G.Key or ""
+if tostring(_K) ~= "${safeKey}" then
+    return warn("[666x SHIELD] รหัส Key ไม่ถูกต้อง! กรุณาตั้งค่า _G.Key = \\"${safeKey}\\"")
+end`;
+            }
+
+            if (!opts.xorProtect) {
+                return `--[[ 666x LUA SHIELD PRO ]]${keyCheck}\n${rawCode}`;
+            }
+
+            return `--[[ 666x LUA SHIELD PRO | XOR + Base64 ]]${keyCheck}
+local _B = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/"
+local _X = ${xorKey}
+local _D = "${b64}"
+local function _BXOR(a, b)
+    if bit32 and bit32.bxor then return bit32.bxor(a, b) end
+    local r, p = 0, 1
+    while a > 0 or b > 0 do
+        local ra, rb = a % 2, b % 2
+        if ra ~= rb then r = r + p end
+        a, b, p = (a - ra) / 2, (b - rb) / 2, p * 2
+    end
+    return r
+end
+local function _DEC(s)
+    s = string.gsub(s, '[^'.._B..'=]', '')
+    return (s:gsub('.', function(x)
+        if x == '=' then return '' end
+        local r, f = '', (_B:find(x) - 1)
+        for i = 6, 1, -1 do r = r .. (f % 2^i - f % 2^(i-1) > 0 and '1' or '0') end
+        return r
+    end):gsub('%d%d%d?%d?%d?%d?%d?%d?', function(x)
+        if #x ~= 8 then return '' end
+        local c = 0
+        for i = 1, 8 do c = c + (x:sub(i,i) == '1' and 2^(8-i) or 0) end
+        return string.char(_BXOR(c, _X))
+    end))
+end
+local _F = loadstring or load
+local _OK, _ERR = pcall(function() _F(_DEC(_D))() end)
+if not _OK then warn("[666x ERROR]:", _ERR) end`;
+        }
+
+        // 5. Laser Animation & Lock Process
+        async function processLockScript() {
+            const rawLua = luaInput.value.trim();
+            if (!rawLua) {
+                showToast('กรุณาวางโค้ด Lua ก่อนกดล็อกครับ', 'error');
+                luaInput.focus();
+                return;
+            }
+
+            const btn = document.getElementById('btn-lock-script');
+            const laser = document.getElementById('laser-beam');
+            btn.disabled = true;
+            laser.classList.remove('hidden');
+
+            await new Promise(r => setTimeout(r, 750));
+            laser.classList.add('hidden');
+
+            const title = document.getElementById('script-title-input').value.trim() || '666x VIP SCRIPT';
+            const opts = {
+                antiBrowser: document.getElementById('sw-antibrowser').checked,
+                xorProtect: document.getElementById('sw-xor').checked,
+                keySystem: document.getElementById('sw-keysystem').checked,
+                customKey: document.getElementById('custom-key-input').value.trim()
+            };
+
+            try {
+                const encryptedLua = buildEncryptedLua(rawLua, opts);
+                const randId = Math.random().toString(16).slice(2, 10);
+                const workerUrl = document.getElementById('cfg-worker-url').value.trim().replace(/\/$/, '');
+
+                let rawUrl = `https://raw.githubusercontent.com/YOUR_USER/YOUR_REPO/main/scripts/666x_${randId}.lua`;
+                let statusTag = 'READY';
+
+                if (workerUrl && workerUrl.startsWith('http')) {
+                    const res = await fetch(`${workerUrl}/api/lock`, {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify({
+                            payload: encryptedLua,
+                            hasKey: Boolean(opts.keySystem && opts.customKey)
+                        })
+                    });
+                    const data = await res.json();
+                    if (!res.ok || !data.url) throw new Error('เชื่อมต่อ Cloudflare Worker ไม่สำเร็จ');
+                    rawUrl = data.url;
+                    statusTag = 'WORKER LIVE';
+                }
+
+                let loadstringCmd = `loadstring(game:HttpGet("${rawUrl}"))()`;
+                if (opts.keySystem && opts.customKey) {
+                    loadstringCmd = `_G.Key = "${opts.customKey}"\n${loadstringCmd}`;
+                }
+
+                const vault = {
+                    title,
+                    hasKey: Boolean(opts.keySystem && opts.customKey),
+                    key: opts.keySystem ? opts.customKey : '',
+                    loader: loadstringCmd
+                };
+
+                const baseUrl = window.location.href.split('#')[0];
+                const alertUrl = `${baseUrl}#alert=${encodeHash(vault)}`;
+                const displayLink = (workerUrl && workerUrl.startsWith('http')) ? rawUrl : alertUrl;
+
+                appState = {
+                    ready: true,
+                    title,
+                    smartLink: displayLink,
+                    loadstring: loadstringCmd,
+                    encryptedLua,
+                    rawLua,
+                    vault
+                };
+
+                document.getElementById('result-empty-box').classList.add('hidden');
+                document.getElementById('result-content-box').classList.remove('hidden');
+                document.getElementById('out-smart-link').value = displayLink;
+                document.getElementById('out-loadstring-cmd').value = loadstringCmd;
+                document.getElementById('out-encrypted-lua').value = encryptedLua;
+                document.getElementById('result-status-tag').textContent = statusTag;
+                document.getElementById('nav-result-dot').classList.remove('hidden');
+
+                showToast('ล็อกสคริปต์และสร้างลิงก์สำเร็จ!', 'success');
+                switchTab(1);
+            } catch (err) {
+                showToast(err.message, 'error');
+            } finally {
+                btn.disabled = false;
+            }
+        }
+
+        // 6. Full-Screen 666x Security Alert (#alert=...)
+        function encodeHash(obj) {
+            const bytes = new TextEncoder().encode(JSON.stringify(obj));
+            let bin = '';
+            for (let i = 0; i < bytes.length; i++) bin += String.fromCharCode(bytes[i]);
+            return btoa(bin).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+        }
+
+        function decodeHash(str) {
+            try {
+                let b64 = str.replace(/-/g, '+').replace(/_/g, '/');
+                while (b64.length % 4) b64 += '=';
+                const bin = atob(b64);
+                const bytes = new Uint8Array(bin.length);
+                for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+                return JSON.parse(new TextDecoder().decode(bytes));
+            } catch (e) {
+                return null;
+            }
+        }
+
+        function checkHashRoute() {
+            const hash = window.location.hash || '';
+            if (hash.startsWith('#alert=')) {
+                const data = decodeHash(hash.slice('#alert='.length));
+                if (data) {
+                    showFullscreenAlert(data);
+                    return;
+                }
+            }
+            document.getElementById('security-alert-view').classList.add('hidden');
+            document.getElementById('main-app-shell').classList.remove('hidden');
+        }
+
+        function showFullscreenAlert(vault) {
+            activeAlertData = vault;
+            document.getElementById('main-app-shell').classList.add('hidden');
+            document.getElementById('security-alert-view').classList.remove('hidden');
+            document.getElementById('alert-script-title').textContent = vault.title || '666x PROTECTED SCRIPT';
+
+            const keyGate = document.getElementById('alert-key-gate');
+            const loaderBox = document.getElementById('alert-loader-box');
+
+            if (vault.hasKey && vault.key) {
+                keyGate.classList.remove('hidden');
+                loaderBox.classList.add('hidden');
+                document.getElementById('alert-key-input').value = '';
+            } else {
+                keyGate.classList.add('hidden');
+                loaderBox.classList.remove('hidden');
+                document.getElementById('alert-loader-textarea').value = vault.loader;
+            }
+            lucide.createIcons();
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        function verifyAlertKeyUnlock() {
+            if (!activeAlertData) return;
+            const inputKey = document.getElementById('alert-key-input').value.trim();
+            if (inputKey === activeAlertData.key) {
+                document.getElementById('alert-key-gate').classList.add('hidden');
+                document.getElementById('alert-loader-box').classList.remove('hidden');
+                document.getElementById('alert-loader-textarea').value = activeAlertData.loader;
+                showToast('ปลดล็อก Key สำเร็จ!', 'success');
+            } else {
+                showToast('รหัส Key ไม่ถูกต้อง', 'error');
+            }
+        }
+
+        function openFullscreenAlertPreview() {
+            if (!appState.ready || !appState.vault) return;
+            window.location.hash = `alert=${encodeHash(appState.vault)}`;
+            checkHashRoute();
+        }
+
+        function closeFullscreenAlert() {
+            history.pushState('', document.title, window.location.pathname + window.location.search);
+            checkHashRoute();
+        }
+
+        window.addEventListener('hashchange', checkHashRoute);
+
+        // 7. Dual-Mode Simulator
+        function runSimulation(mode) {
+            if (!appState.ready) {
+                showToast('กรุณาล็อกสคริปต์ในแท็บ "ล็อกโค้ด" ก่อนทดสอบครับ', 'error');
+                return;
+            }
+
+            const logBox = document.getElementById('sim-log-output');
+            const statusLbl = document.getElementById('sim-status-label');
+
+            if (mode === 'browser') {
+                statusLbl.textContent = '403 FORBIDDEN';
+                statusLbl.className = 'text-cyber-red font-bold';
+                logBox.innerHTML = `
+                    <p class="text-cyber-red font-bold">[403 BLOCKED] ตรวจพบ User-Agent: Web Browser</p>
+                    <p class="text-zinc-300">• ปฏิเสธการส่งโค้ดดิบและแสดงหน้าเตือนภัย 666x เต็มจอ</p>
+                    <button onclick="openFullscreenAlertPreview()" class="mt-1 px-3 py-1.5 rounded-lg bg-cyber-red text-white font-semibold text-[11px] cursor-pointer">
+                        เปิดดูหน้าเตือนภัย 666x
+                    </button>
+                `;
+            } else {
+                statusLbl.textContent = '200 OK (LUA RUN)';
+                statusLbl.className = 'text-emerald-400 font-bold';
+                logBox.innerHTML = `
+                    <p class="text-emerald-400 font-bold">[200 OK] ตรวจพบ Client: Roblox Executor</p>
+                    <p class="text-zinc-300">• ส่งโค้ดเข้ารหัส (${appState.encryptedLua.length} bytes) ให้ตัวเกม</p>
+                    <p class="text-cyber-cyan">• [OUTPUT]: ถอดรหัส XOR + Base64 และรันสคริปต์สำเร็จ 100%!</p>
+                `;
+            }
+        }
+
+        // 8. Clipboard & File Downloads
+        function copyTargetValue(elId, msg) {
+            const el = document.getElementById(elId);
+            if (!el || !el.value) return;
+            el.select();
+            el.setSelectionRange(0, 99999);
+            try {
+                document.execCommand('copy');
+                showToast(msg, 'success');
+            } catch (e) {
+                showToast('กรุณากดคัดลอกด้วยตนเอง', 'error');
+            }
+            window.getSelection().removeAllRanges();
+        }
+
+        function copyWorkerScript() {
+            const code = document.getElementById('worker-js-source').textContent;
+            const ta = document.createElement('textarea');
+            ta.value = code;
+            document.body.appendChild(ta);
+            ta.select();
+            document.execCommand('copy');
+            document.body.removeChild(ta);
+            showToast('คัดลอกโค้ด worker.js สำเร็จ!', 'success');
+        }
+
+        function downloadEncryptedLuaFile() {
+            if (!appState.ready) return;
+            const blob = new Blob([appState.encryptedLua], { type: 'text/plain;charset=utf-8' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = `666x_locked_${Date.now().toString().slice(-5)}.lua`;
+            document.body.appendChild(a);
+            a.click();
+            document.body.removeChild(a);
+            URL.revokeObjectURL(url);
+            showToast('ดาวน์โหลดไฟล์ .lua สำเร็จ!', 'success');
+        }
+
+        function downloadGithubIndexHtml() {
+            const html = '<!DOCTYPE html>\n' + document.documentElement.outerHTML;
+            const blob = new Blob([html], { type: 'text/html;charset=utf-8' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = 'index.html';
+            document.body.appendChild(a);
+            a.click();
+            document.body.removeChild(a);
+            URL.revokeObjectURL(url);
+            showToast('ดาวน์โหลด index.html สำเร็จ!', 'success');
+        }
+
+        function persistWorkerConfig() {
+            localStorage.setItem('666x_compact_worker', document.getElementById('cfg-worker-url').value.trim());
+        }
+
+        async function pingWorkerEndpoint() {
+            const url = document.getElementById('cfg-worker-url').value.trim().replace(/\/$/, '');
+            if (!url) return showToast('กรุณากรอก Worker URL ก่อนครับ', 'error');
+            try {
+                const res = await fetch(url);
+                const data = await res.json();
+                showToast(data.status ? `เชื่อมต่อสำเร็จ: ${data.status}` : 'URL ไม่ถูกต้อง', data.status ? 'success' : 'error');
+            } catch (e) {
+                showToast('ไม่สามารถเชื่อมต่อ Worker URL ได้', 'error');
+            }
+        }
+
+        function showToast(msg, type = 'info') {
+            const box = document.getElementById('toast-container');
+            const div = document.createElement('div');
+            const border = type === 'success' ? 'border-emerald-500/70 text-emerald-300'
+                         : type === 'error' ? 'border-cyber-red/80 text-red-300'
+                         : 'border-cyber-purple/60 text-purple-200';
+            div.className = `px-3.5 py-2 rounded-xl bg-[#100f1b]/95 backdrop-blur-md border ${border} shadow-xl text-[11.5px] font-medium transition-all duration-200 opacity-0 -translate-y-1 max-w-[92vw] text-center`;
+            div.textContent = msg;
+            box.appendChild(div);
+            requestAnimationFrame(() => div.classList.remove('opacity-0', '-translate-y-1'));
+            setTimeout(() => {
+                div.classList.add('opacity-0', '-translate-y-1');
+                setTimeout(() => div.remove(), 220);
+            }, 2500);
+        }
+
+        window.addEventListener('DOMContentLoaded', () => {
+            luaInput.value = SAMPLE_LUA;
+            updateCounter();
+            const savedWorker = localStorage.getItem('666x_compact_worker');
+            if (savedWorker) document.getElementById('cfg-worker-url').value = savedWorker;
+            checkHashRoute();
+        });
+    </script>
+</body>
+</html>
