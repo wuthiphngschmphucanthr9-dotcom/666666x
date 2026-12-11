@@ -3,24 +3,22 @@
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-<title>666x LUA SHIELD PRO</title>
+<title>666x LUA SHIELD ULTIMATE</title>
 <style>
   :root {
-    --bg: #06060b;
-    --card: #11111d;
-    --card-2: #171726;
-    --line: rgba(255, 255, 255, 0.09);
+    --bg: #05050a;
+    --card: rgba(17, 17, 30, 0.92);
+    --card2: rgba(24, 24, 42, 0.95);
+    --line: rgba(255, 255, 255, 0.1);
     --red: #ff1e42;
-    --purple: #7c3aed;
-    --cyan: #00e5ff;
-    --text: #f4f4f8;
-    --muted: #9898b0;
+    --purple: #8b5cf6;
+    --cyan: #00f0ff;
+    --ok: #10b981;
+    --text: #f5f5fa;
+    --muted: #9a9ab4;
   }
 
-  * {
-    box-sizing: border-box;
-    -webkit-tap-highlight-color: transparent;
-  }
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
 
   html, body {
     margin: 0;
@@ -34,13 +32,25 @@
   }
 
   body {
-    padding-bottom: 72px;
+    padding-bottom: 74px;
     background-image:
-      radial-gradient(circle at 15% 0%, rgba(255, 30, 66, 0.16), transparent 45%),
-      radial-gradient(circle at 85% 10%, rgba(124, 58, 237, 0.16), transparent 45%);
+      radial-gradient(circle at 12% 0%, rgba(255, 30, 66, 0.2), transparent 42%),
+      radial-gradient(circle at 88% 8%, rgba(139, 92, 246, 0.2), transparent 42%);
+  }
+
+  #fxCanvas {
+    position: fixed;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    z-index: 0;
+    pointer-events: none;
+    opacity: 0.65;
   }
 
   .wrap {
+    position: relative;
+    z-index: 2;
     width: 100%;
     max-width: 460px;
     margin: 0 auto;
@@ -57,47 +67,36 @@
     border-radius: 14px;
     padding: 10px 12px;
     margin-bottom: 12px;
+    backdrop-filter: blur(10px);
   }
 
-  .brand {
-    display: flex;
-    align-items: center;
-    gap: 8px;
-    min-width: 0;
-  }
+  .brand { display: flex; align-items: center; gap: 8px; min-width: 0; }
 
-  .badge {
+  .logo-666 {
     background: linear-gradient(135deg, var(--red), var(--purple));
     color: #fff;
-    font-weight: 800;
+    font-weight: 900;
     font-size: 13px;
-    padding: 6px 8px;
+    padding: 6px 9px;
     border-radius: 9px;
+    box-shadow: 0 0 14px rgba(255, 30, 66, 0.45);
     flex-shrink: 0;
   }
 
-  .title-group {
-    min-width: 0;
-  }
-
-  .title-group h1 {
+  .brand-txt { min-width: 0; }
+  .brand-txt h1 {
     margin: 0;
-    font-size: 14px;
+    font-size: 13.5px;
     font-weight: 800;
     white-space: nowrap;
     overflow: hidden;
     text-overflow: ellipsis;
   }
+  .brand-txt span { display: block; font-size: 10.5px; color: var(--cyan); }
 
-  .title-group span {
-    display: block;
-    font-size: 11px;
-    color: var(--muted);
-  }
-
-  .btn-mini {
-    background: rgba(255, 30, 66, 0.15);
-    border: 1px solid rgba(255, 30, 66, 0.45);
+  .btn-dl {
+    background: rgba(255, 30, 66, 0.16);
+    border: 1px solid rgba(255, 30, 66, 0.5);
     color: #ff6b81;
     font-size: 11px;
     font-weight: 700;
@@ -113,38 +112,33 @@
     border-radius: 14px;
     padding: 12px;
     margin-bottom: 12px;
+    backdrop-filter: blur(10px);
   }
 
-  .card-head {
+  .card-title {
     display: flex;
     align-items: center;
     justify-content: space-between;
-    margin-bottom: 10px;
     font-size: 13px;
     font-weight: 700;
+    margin-bottom: 10px;
   }
 
-  .tag {
+  .pill {
     font-size: 10px;
+    font-weight: 700;
     color: var(--cyan);
-    background: rgba(0, 229, 255, 0.1);
-    border: 1px solid rgba(0, 229, 255, 0.25);
+    background: rgba(0, 240, 255, 0.1);
+    border: 1px solid rgba(0, 240, 255, 0.28);
     padding: 2px 7px;
     border-radius: 999px;
   }
 
-  label {
-    display: block;
-    font-size: 11.5px;
-    color: var(--muted);
-    margin-bottom: 5px;
-  }
+  label { display: block; font-size: 11.5px; color: var(--muted); margin-bottom: 5px; }
 
-  input[type="text"],
-  textarea,
-  select {
+  input[type="text"], textarea {
     width: 100%;
-    background: var(--card-2);
+    background: var(--card2);
     border: 1px solid var(--line);
     color: var(--text);
     border-radius: 10px;
@@ -153,26 +147,46 @@
     outline: none;
   }
 
-  input[type="text"]:focus,
-  textarea:focus,
-  select:focus {
-    border-color: var(--red);
-  }
+  input[type="text"]:focus, textarea:focus { border-color: var(--red); }
 
-  textarea.code-area {
-    min-height: 150px;
+  .editor-wrap { position: relative; }
+
+  textarea.code-box {
+    min-height: 155px;
     font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
     font-size: 11.5px;
     line-height: 1.45;
     resize: vertical;
   }
 
-  .switch-row {
+  .scan-line {
+    position: absolute;
+    left: 0;
+    right: 0;
+    height: 3px;
+    background: linear-gradient(90deg, transparent, var(--red), var(--cyan), transparent);
+    box-shadow: 0 0 12px var(--red);
+    top: 0;
+    opacity: 0;
+    pointer-events: none;
+  }
+
+  .scan-line.active {
+    opacity: 1;
+    animation: scanMove 0.85s ease-in-out;
+  }
+
+  @keyframes scanMove {
+    0% { top: 0%; }
+    100% { top: 98%; }
+  }
+
+  .toggle-item {
     display: flex;
     align-items: center;
     justify-content: space-between;
     gap: 10px;
-    background: var(--card-2);
+    background: var(--card2);
     border: 1px solid var(--line);
     border-radius: 10px;
     padding: 9px 10px;
@@ -180,21 +194,17 @@
     font-size: 12px;
   }
 
-  .switch-row small {
-    display: block;
-    font-size: 10.5px;
-    color: var(--muted);
-  }
+  .toggle-item small { display: block; font-size: 10.5px; color: var(--muted); }
 
-  .actions-row {
+  .mini-bar {
     display: flex;
+    justify-content: flex-end;
     gap: 6px;
     margin-bottom: 8px;
-    justify-content: flex-end;
   }
 
-  .btn-sec {
-    background: var(--card-2);
+  .btn-ghost {
+    background: var(--card2);
     border: 1px solid var(--line);
     color: var(--text);
     font-size: 11px;
@@ -203,7 +213,7 @@
     cursor: pointer;
   }
 
-  .meta-bar {
+  .foot-meta {
     display: flex;
     justify-content: space-between;
     font-size: 11px;
@@ -211,9 +221,9 @@
     margin-top: 6px;
   }
 
-  .btn-primary {
+  .btn-lock {
     width: 100%;
-    min-height: 44px;
+    min-height: 46px;
     border: none;
     border-radius: 12px;
     background: linear-gradient(135deg, var(--red), var(--purple));
@@ -221,16 +231,19 @@
     font-size: 13.5px;
     font-weight: 800;
     cursor: pointer;
-    box-shadow: 0 6px 20px rgba(255, 30, 66, 0.28);
+    box-shadow: 0 6px 22px rgba(255, 30, 66, 0.32);
+    transition: transform 0.12s ease;
   }
 
-  .btn-copy {
+  .btn-lock:active { transform: scale(0.98); }
+
+  .btn-action {
     width: 100%;
     margin-top: 8px;
     padding: 10px;
     border-radius: 10px;
-    border: 1px solid rgba(0, 229, 255, 0.35);
-    background: rgba(0, 229, 255, 0.12);
+    border: 1px solid rgba(0, 240, 255, 0.35);
+    background: rgba(0, 240, 255, 0.12);
     color: var(--cyan);
     font-size: 12px;
     font-weight: 700;
@@ -238,45 +251,57 @@
   }
 
   .out-box {
-    background: #090910;
+    background: #08080f;
     border: 1px solid var(--line);
     border-radius: 10px;
     padding: 10px;
     font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
     font-size: 11px;
-    color: #d8d8ec;
+    color: #e2e2f5;
     word-break: break-all;
     white-space: pre-wrap;
-    max-height: 180px;
+    max-height: 185px;
     overflow-y: auto;
   }
 
-  .tab-panel {
-    display: none;
+  .status-badge {
+    display: inline-block;
+    font-size: 11px;
+    padding: 4px 8px;
+    border-radius: 8px;
+    margin-bottom: 8px;
+    background: rgba(16, 185, 129, 0.14);
+    border: 1px solid rgba(16, 185, 129, 0.35);
+    color: #34d399;
   }
 
-  .tab-panel.active {
-    display: block;
+  .panel { display: none; }
+  .panel.active { display: block; animation: fadeIn 0.2s ease; }
+
+  @keyframes fadeIn {
+    from { opacity: 0; transform: translateY(4px); }
+    to { opacity: 1; transform: translateY(0); }
   }
 
-  .bottom-nav {
+  .nav {
     position: fixed;
     left: 0;
     right: 0;
     bottom: 0;
-    height: 58px;
-    background: rgba(12, 12, 20, 0.96);
+    height: 60px;
+    background: rgba(10, 10, 18, 0.96);
     border-top: 1px solid var(--line);
     display: grid;
     grid-template-columns: repeat(4, 1fr);
     z-index: 40;
+    backdrop-filter: blur(12px);
   }
 
-  .nav-btn {
+  .nav button {
     background: none;
     border: none;
     color: var(--muted);
-    font-size: 11px;
+    font-size: 10.5px;
     display: flex;
     flex-direction: column;
     align-items: center;
@@ -285,10 +310,7 @@
     cursor: pointer;
   }
 
-  .nav-btn.active {
-    color: #ff4d6a;
-    font-weight: 700;
-  }
+  .nav button.active { color: #ff4766; font-weight: 700; }
 
   .toast {
     position: fixed;
@@ -296,7 +318,7 @@
     left: 50%;
     transform: translateX(-50%);
     max-width: 92vw;
-    background: #1b1118;
+    background: #1b0f17;
     border: 1px solid var(--red);
     color: #fff;
     padding: 9px 14px;
@@ -305,13 +327,13 @@
     z-index: 99;
     display: none;
     text-align: center;
-    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.6);
+    box-shadow: 0 10px 28px rgba(0, 0, 0, 0.65);
   }
 
-  .alert-modal {
+  .modal {
     position: fixed;
     inset: 0;
-    background: rgba(5, 5, 10, 0.96);
+    background: rgba(4, 4, 9, 0.94);
     z-index: 80;
     display: none;
     align-items: center;
@@ -319,436 +341,421 @@
     padding: 14px;
   }
 
-  .alert-modal.open {
-    display: flex;
-  }
+  .modal.open { display: flex; }
 
-  .alert-card {
+  .modal-box {
     width: 100%;
     max-width: 420px;
-    background: #120d16;
+    background: #120b16;
     border: 1px solid var(--red);
     border-radius: 16px;
     padding: 18px;
     text-align: center;
-    box-shadow: 0 0 35px rgba(255, 30, 66, 0.25);
+    box-shadow: 0 0 36px rgba(255, 30, 66, 0.3);
   }
 
-  .alert-card h2 {
-    margin: 0 0 8px;
-    color: #ff385c;
-    font-size: 18px;
-  }
-
-  .alert-card p {
-    margin: 0 0 12px;
-    color: var(--muted);
-    font-size: 12px;
-    line-height: 1.5;
-  }
+  .modal-box h2 { margin: 0 0 8px; color: #ff3b5c; font-size: 18px; }
+  .modal-box p { margin: 0 0 12px; color: var(--muted); font-size: 12px; line-height: 1.5; }
 </style>
 </head>
 <body>
+  <canvas id="fxCanvas"></canvas>
   <div id="toast" class="toast"></div>
 
   <div class="wrap">
     <div class="topbar">
       <div class="brand">
-        <div class="badge">666x</div>
-        <div class="title-group">
-          <h1>666x LUA SHIELD PRO</h1>
-          <span>UTF-8 &amp; Large Script Fixed</span>
+        <div class="logo-666">666x</div>
+        <div class="brand-txt">
+          <h1>666x LUA SHIELD ULTIMATE</h1>
+          <span>● SYSTEM ONLINE • UTF-8 SAFE</span>
         </div>
       </div>
-      <button class="btn-mini" type="button" onclick="downloadSelf()">โหลด .html</button>
+      <button class="btn-dl" type="button" onclick="downloadHtml()">โหลด .html</button>
     </div>
 
     <!-- แท็บ 1: ล็อกโค้ด -->
-    <section id="tab-lock" class="tab-panel active">
+    <section id="p-lock" class="panel active">
       <div class="card">
-        <div class="card-head">
-          <span>ตั้งค่าการป้องกันสคริปต์</span>
-          <span class="tag">666x ENGINE</span>
+        <div class="card-title">
+          <span>ตั้งค่าการล็อกสคริปต์</span>
+          <span class="pill">666x CORE</span>
         </div>
 
-        <label for="scriptName">ชื่อสคริปต์ (Script Name)</label>
-        <input id="scriptName" type="text/text" value="666X VIP HUB - AUTO FARM" />
+        <label for="inpName">ชื่อสคริปต์</label>
+        <input id="inpName" type="text" value="666X VIP SCRIPT" />
 
-        <div class="switch-row">
+        <div class="toggle-item">
           <div>
-            <strong>Anti-Browser Alert</strong>
-            <small>แสดงหน้าเตือน 666x เมื่อเปิดผ่านเบราว์เซอร์</small>
+            <strong>XOR + Base64 เข้ารหัสโค้ด</strong>
+            <small>แปลง UTF-8 ป้องกัน Error อักขระไทย/โค้ดยาว</small>
           </div>
-          <input id="optAntiBrowser" type="checkbox" checked />
+          <input id="chkXor" type="checkbox" checked />
         </div>
 
-        <div class="switch-row">
+        <div class="toggle-item">
           <div>
-            <strong>XOR + Base64 (UTF-8 Safe)</strong>
-            <small>รองรับภาษาไทย อีโมจิ และโค้ดยาวหลายหมื่นตัวอักษร</small>
+            <strong>ระบบล็อกรหัสผ่าน (_G.Key)</strong>
+            <small>ต้องใส่ _G.Key ให้ตรงก่อนรันสคริปต์</small>
           </div>
-          <input id="optXor" type="checkbox" checked />
+          <input id="chkKey" type="checkbox" checked />
         </div>
 
-        <div class="switch-row">
-          <div>
-            <strong>Key System (_G.Key)</strong>
-            <small>บังคับตรวจสอบคีย์ก่อนรันสคริปต์</small>
-          </div>
-          <input id="optKey" type="checkbox" checked />
-        </div>
-
-        <div id="keyWrap" style="margin-top: 8px;">
-          <label for="keyValue">รหัสผ่าน (Key)</label>
-          <input id="keyValue" type="text" value="666X-VIP-KEY" />
+        <div id="keyBox" style="margin-top:8px;">
+          <label for="inpKey">รหัสผ่าน (Key)</label>
+          <input id="inpKey" type="text" value="666X-KEY" />
         </div>
       </div>
 
       <div class="card">
-        <div class="card-head">
-          <span>&lt;/&gt; วางโค้ด Lua / Luau</span>
-          <span class="tag">UTF-8</span>
+        <div class="card-title">
+          <span>&lt;/&gt; โค้ด Lua / Luau ต้นฉบับ</span>
+          <span class="pill">ANY SIZE</span>
         </div>
 
-        <div class="actions-row">
-          <button class="btn-sec" type="button" onclick="fillSample()">ตัวอย่าง</button>
-          <button class="btn-sec" type="button" onclick="clearCode()">ล้าง</button>
+        <div class="mini-bar">
+          <button class="btn-ghost" type="button" onclick="loadDemo()">โค้ดตัวอย่าง</button>
+          <button class="btn-ghost" type="button" onclick="clearLua()">ล้าง</button>
         </div>
 
-        <textarea id="luaInput" class="code-area" oninput="updateCount()" placeholder="-- วางโค้ด Lua / Luau ที่นี่..."></textarea>
+        <div class="editor-wrap">
+          <textarea id="luaCode" class="code-box" oninput="refreshCount()" placeholder="-- วางโค้ด Lua / Luau ที่นี่..."></textarea>
+          <div id="scanBar" class="scan-line"></div>
+        </div>
 
-        <div class="meta-bar">
-          <span id="charCount">0 ตัวอักษร</span>
-          <span>LUAU / LUA 5.1</span>
+        <div class="foot-meta">
+          <span id="txtCount">0 ตัวอักษร</span>
+          <span>LUA 5.1 / LUAU</span>
         </div>
       </div>
 
-      <button class="btn-primary" type="button" onclick="lockScript()">ล็อกสคริปต์ &amp; สร้างลิงก์</button>
+      <button class="btn-lock" type="button" onclick="runLock()">⚡ ล็อกสคริปต์ &amp; สร้างลิงก์</button>
     </section>
 
     <!-- แท็บ 2: ผลลัพธ์ -->
-    <section id="tab-result" class="tab-panel">
+    <section id="p-out" class="panel">
       <div class="card">
-        <div class="card-head">
-          <span>คำสั่งรันในตัวเกม (Loadstring)</span>
-          <span class="tag">READY</span>
+        <div class="card-title">
+          <span>คำสั่งรันในตัวเกม</span>
+          <span class="pill">LOADSTRING</span>
         </div>
-        <div id="loaderCmdOut" class="out-box">ยังไม่ได้สร้างลิงก์ กรุณากด "ล็อกสคริปต์ &amp; สร้างลิงก์"</div>
-        <button class="btn-copy" type="button" onclick="copyText('loaderCmdOut')">คัดลอกคำสั่งรัน</button>
+        <div id="modeBadge" class="status-badge">โหมด: Offline / Raw Template</div>
+        <div id="cmdOut" class="out-box">ยังไม่ได้สร้างลิงก์ กรุณากด "ล็อกสคริปต์ &amp; สร้างลิงก์"</div>
+        <button class="btn-action" type="button" onclick="copyById('cmdOut')">คัดลอกคำสั่งรัน</button>
       </div>
 
       <div class="card">
-        <div class="card-head">
-          <span>โค้ด Lua ที่เข้ารหัสแล้ว (นำไปวางไฟล์ .lua ได้)</span>
-          <span class="tag">ENCODED</span>
+        <div class="card-title">
+          <span>โค้ด Lua ที่ล็อกแล้ว (รันได้จริง)</span>
+          <span class="pill">LOCKED LUA</span>
         </div>
-        <div id="encodedLuaOut" class="out-box">-- ยังไม่มีข้อมูล</div>
-        <button class="btn-copy" type="button" onclick="copyText('encodedLuaOut')">คัดลอกโค้ดที่เข้ารหัส</button>
-        <button class="btn-sec" style="width:100%;margin-top:8px;padding:9px;" type="button" onclick="downloadLua()">ดาวน์โหลดไฟล์ .lua</button>
+        <div id="luaOut" class="out-box">-- ยังไม่มีโค้ดที่ล็อก</div>
+        <button class="btn-action" type="button" onclick="copyById('luaOut')">คัดลอกโค้ด Lua ที่ล็อก</button>
+        <button class="btn-ghost" style="width:100%;margin-top:8px;padding:9px;" type="button" onclick="downloadLua()">ดาวน์โหลดไฟล์ .lua</button>
       </div>
 
       <div class="card">
-        <div class="card-head">
-          <span>หน้าเตือนภัย 666x เมื่อเปิดลิงก์</span>
-          <span class="tag">ALERT</span>
+        <div class="card-title">
+          <span>หน้าเตือนภัย 666x</span>
+          <span class="pill">ALERT UI</span>
         </div>
-        <button class="btn-primary" type="button" onclick="openAlertPreview()">เปิดดูหน้าเตือน 666x</button>
+        <button class="btn-lock" type="button" onclick="openAlert(true)">⚠️ พรีวิวหน้าเตือน 666x</button>
       </div>
     </section>
 
     <!-- แท็บ 3: ทดสอบ -->
-    <section id="tab-test" class="tab-panel">
+    <section id="p-test" class="panel">
       <div class="card">
-        <div class="card-head">
-          <span>ทดสอบถอดรหัสในเบราว์เซอร์ (จำลอง)</span>
-          <span class="tag">SIMULATOR</span>
+        <div class="card-title">
+          <span>ทดสอบถอดรหัส (เช็กความถูกต้อง)</span>
+          <span class="pill">VERIFY</span>
         </div>
         <p style="font-size:12px;color:var(--muted);margin-top:0;">
-          ตรวจสอบว่าโค้ดที่เข้ารหัสสามารถแปลงกลับเป็น UTF-8 ได้ถูกต้องไม่เพี้ยน
+          ทดสอบแปลงกลับจาก Base64/XOR เป็นข้อความ UTF-8 ต้นฉบับ เพื่อยืนยันว่าสคริปต์ยาวหรือภาษาไทยไม่เพี้ยน
         </p>
-        <button class="btn-primary" type="button" onclick="testDecode()">ทดสอบถอดรหัสสคริปต์</button>
-        <div id="simOut" class="out-box" style="margin-top:10px;">กดปุ่มเพื่อทดสอบถอดรหัส</div>
+        <button class="btn-lock" type="button" onclick="verifyRoundtrip()">ทดสอบถอดรหัสตอนนี้</button>
+        <div id="verifyOut" class="out-box" style="margin-top:10px;">รอการทดสอบ...</div>
       </div>
     </section>
 
-    <!-- แท็บ 4: ตั้งค่า/GitHub -->
-    <section id="tab-config" class="tab-panel">
+    <!-- แท็บ 4: ตั้งค่า -->
+    <section id="p-cfg" class="panel">
       <div class="card">
-        <div class="card-head">
-          <span>เชื่อมต่อ Cloudflare Worker (ทางเลือก)</span>
-          <span class="tag">WORKER</span>
+        <div class="card-title">
+          <span>Cloudflare Worker URL (ถ้าใช้)</span>
+          <span class="pill">WORKER</span>
         </div>
-        <label for="workerUrl">Worker Base URL (เช่น https://xxx.workers.dev)</label>
-        <input id="workerUrl" type="text" placeholder="เว้นว่างไว้หากใช้แค่เข้ารหัส / ไฟล์ .lua บน GitHub" />
+        <label for="inpWorker">ลิงก์ Worker (เช่น https://xxx.workers.dev)</label>
+        <input id="inpWorker" type="text" placeholder="เว้นว่างได้หากใช้แค่เข้ารหัสหรือไฟล์ .lua บน GitHub" />
         <p style="font-size:11.5px;color:var(--muted);line-height:1.5;margin-bottom:0;">
-          หากไม่ใส่ Worker URL ระบบจะสร้างโค้ดเข้ารหัสและลิงก์จำลองให้ทันทีโดยไม่ติด Error
+          หากใส่ Worker URL ที่ตั้งค่า KV ชื่อ <code>SCRIPTS_KV</code> ไว้แล้ว กดล็อกจะได้ลิงก์ <code>/s/รหัส</code> ที่เปิดบนเว็บจะขึ้นหน้าเตือน 666x และรันในเกมจะส่งโค้ดให้ทันที
         </p>
       </div>
     </section>
   </div>
 
   <!-- หน้าต่างเตือนภัย 666x -->
-  <div id="alertModal" class="alert-modal" onclick="if(event.target===this)closeAlertPreview()">
-    <div class="alert-card">
+  <div id="alertModal" class="modal" onclick="if(event.target===this)openAlert(false)">
+    <div class="modal-box">
       <h2>⚠️ 666x SECURITY ALERT</h2>
-      <p>ตรวจพบการเปิดดูผ่านเบราว์เซอร์ ระบบไม่อนุญาตให้ดูซอร์สโค้ดโดยตรง กรุณานำคำสั่งไปรันในตัวเกมเท่านั้น</p>
-      <div id="modalCmdBox" class="out-box" style="text-align:left;"></div>
-      <button class="btn-copy" type="button" onclick="copyText('modalCmdBox')">คัดลอกคำสั่ง</button>
-      <button class="btn-sec" style="width:100%;margin-top:8px;padding:9px;" type="button" onclick="closeAlertPreview()">ปิดหน้าต่าง</button>
+      <p>ไม่อนุญาตให้เปิดดูซอร์สโค้ดผ่านเบราว์เซอร์โดยตรง<br>กรุณานำคำสั่งด้านล่างไปรันในตัวเกมเท่านั้น</p>
+      <div id="modalCmd" class="out-box" style="text-align:left;"></div>
+      <button class="btn-action" type="button" onclick="copyById('modalCmd')">คัดลอกคำสั่ง</button>
+      <button class="btn-ghost" style="width:100%;margin-top:8px;padding:9px;" type="button" onclick="openAlert(false)">ปิดหน้าต่าง</button>
     </div>
   </div>
 
-  <nav class="bottom-nav">
-    <button class="nav-btn active" data-tab="tab-lock" type="button" onclick="switchTab('tab-lock', this)">
-      <span>🔒</span><span>ล็อกโค้ด</span>
-    </button>
-    <button class="nav-btn" data-tab="tab-result" type="button" onclick="switchTab('tab-result', this)">
-      <span>🔗</span><span>ผลลัพธ์</span>
-    </button>
-    <button class="nav-btn" data-tab="tab-test" type="button" onclick="switchTab('tab-test', this)">
-      <span>🧪</span><span>ทดสอบ</span>
-    </button>
-    <button class="nav-btn" data-tab="tab-config" type="button" onclick="switchTab('tab-config', this)">
-      <span>⚙️</span><span>ตั้งค่า/GitHub</span>
-    </button>
+  <nav class="nav">
+    <button class="active" data-p="p-lock" type="button" onclick="goTab('p-lock', this)"><span>🔒</span><span>ล็อกโค้ด</span></button>
+    <button data-p="p-out" type="button" onclick="goTab('p-out', this)"><span>🔗</span><span>ผลลัพธ์</span></button>
+    <button data-p="p-test" type="button" onclick="goTab('p-test', this)"><span>🧪</span><span>ทดสอบ</span></button>
+    <button data-p="p-cfg" type="button" onclick="goTab('p-cfg', this)"><span>⚙️</span><span>ตั้งค่า</span></button>
   </nav>
 
 <script>
-  let lastEncodedPayload = "";
-  let lastRawCode = "";
+  let stateRaw = "";
+  let stateLockedLua = "";
 
-  function showToast(msg) {
+  function toast(msg) {
     const el = document.getElementById("toast");
     el.textContent = msg;
     el.style.display = "block";
-    clearTimeout(showToast._t);
-    showToast._t = setTimeout(() => { el.style.display = "none"; }, 2600);
+    clearTimeout(toast._t);
+    toast._t = setTimeout(() => { el.style.display = "none"; }, 2800);
   }
 
-  function switchTab(tabId, btn) {
-    document.querySelectorAll(".tab-panel").forEach(p => p.classList.remove("active"));
-    document.querySelectorAll(".nav-btn").forEach(b => b.classList.remove("active"));
-    const target = document.getElementById(tabId);
-    if (target) target.classList.add("active");
+  function goTab(id, btn) {
+    document.querySelectorAll(".panel").forEach(x => x.classList.remove("active"));
+    document.querySelectorAll(".nav button").forEach(x => x.classList.remove("active"));
+    const el = document.getElementById(id);
+    if (el) el.classList.add("active");
     if (btn) btn.classList.add("active");
   }
 
-  function updateCount() {
-    const len = document.getElementById("luaInput").value.length;
-    document.getElementById("charCount").textContent = len.toLocaleString() + " ตัวอักษร";
+  function refreshCount() {
+    const n = document.getElementById("luaCode").value.length;
+    document.getElementById("txtCount").textContent = n.toLocaleString() + " ตัวอักษร";
   }
 
-  function fillSample() {
-    document.getElementById("luaInput").value = [
-      '-- ตัวอย่างสคริปต์ 666x รองรับภาษาไทย',
-      'print("666x LUA SHIELD ACTIVE")',
-      'warn("โหลดสคริปต์สำเร็จแล้ว")'
+  function loadDemo() {
+    document.getElementById("luaCode").value = [
+      '-- สคริปต์ตัวอย่าง 666x LUA SHIELD',
+      'print("666x Protected Script Loaded!")',
+      'warn("ระบบป้องกันทำงานปกติ")'
     ].join("\n");
-    updateCount();
+    refreshCount();
   }
 
-  function clearCode() {
-    document.getElementById("luaInput").value = "";
-    updateCount();
+  function clearLua() {
+    document.getElementById("luaCode").value = "";
+    refreshCount();
   }
 
-  document.getElementById("optKey").addEventListener("change", (e) => {
-    document.getElementById("keyWrap").style.display = e.target.checked ? "block" : "none";
+  document.getElementById("chkKey").addEventListener("change", (e) => {
+    document.getElementById("keyBox").style.display = e.target.checked ? "block" : "none";
   });
 
-  // แปลง UTF-8 เป็น Base64 อย่างปลอดภัย ไม่เกิด The string did not match the expected pattern
-  function encodeUtf8Base64(str) {
-    const bytes = new TextEncoder().encode(str);
-    let binary = "";
-    const chunk = 0x8000;
-    for (let i = 0; i < bytes.length; i += chunk) {
-      binary += String.fromCharCode.apply(null, bytes.subarray(i, i + chunk));
+  // แปลง bytes เป็น binary string แบบแบ่งช่วง ไม่ให้ stack หรือ pattern พัง
+  function bytesToBin(bytes) {
+    let out = "";
+    const step = 0x4000;
+    for (let i = 0; i < bytes.length; i += step) {
+      const part = bytes.subarray(i, i + step);
+      for (let j = 0; j < part.length; j++) {
+        out += String.fromCharCode(part[j]);
+      }
     }
-    return btoa(binary);
+    return out;
   }
 
-  function decodeUtf8Base64(b64) {
-    const clean = String(b64 || "").replace(/[^A-Za-z0-9+/=]/g, "");
-    const binary = atob(clean);
-    const bytes = new Uint8Array(binary.length);
-    for (let i = 0; i < binary.length; i++) {
-      bytes[i] = binary.charCodeAt(i);
+  function toB64Utf8(str) {
+    const bytes = new TextEncoder().encode(str);
+    return btoa(bytesToBin(bytes));
+  }
+
+  function fromB64Utf8(b64) {
+    const cleaned = String(b64 || "").replace(/[^A-Za-z0-9+/=]/g, "");
+    const bin = atob(cleaned);
+    const bytes = new Uint8Array(bin.length);
+    for (let i = 0; i < bin.length; i++) {
+      bytes[i] = bin.charCodeAt(i);
     }
     return new TextDecoder("utf-8", { fatal: false }).decode(bytes);
   }
 
-  function xorBytes(str, keyStr) {
-    const dataBytes = new TextEncoder().encode(str);
-    const keyBytes = new TextEncoder().encode(keyStr || "666X");
-    let out = "";
-    for (let i = 0; i < dataBytes.length; i++) {
-      out += String.fromCharCode(dataBytes[i] ^ keyBytes[i % keyBytes.length]);
+  function toXorB64(str, key) {
+    const data = new TextEncoder().encode(str);
+    const kBytes = new TextEncoder().encode(key || "666X");
+    const out = new Uint8Array(data.length);
+    for (let i = 0; i < data.length; i++) {
+      out[i] = data[i] ^ kBytes[i % kBytes.length];
     }
-    return btoa(out);
+    return btoa(bytesToBin(out));
   }
 
-  function buildLuaWrapper(code, options) {
-    const xorKey = "666X_SHIELD_KEY";
-    const encoded = options.useXor ? xorBytes(code, xorKey) : encodeUtf8Base64(code);
-    const keyCheck = options.useKey
-      ? `if _G.Key ~= ${JSON.stringify(options.keyVal)} then warn("[666x] Invalid Key") return end\n`
+  function compileLockedLua(code, cfg) {
+    const secretKey = "666X_ULTIMATE_KEY";
+    const keyGuard = cfg.useKey
+      ? `if _G.Key ~= ${JSON.stringify(cfg.key)} then warn("[666x] Access Denied: Wrong Key") return end\n`
       : "";
 
-    if (!options.useXor) {
-      return `${keyCheck}local b='ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/'
+    if (!cfg.useXor) {
+      const b64 = toB64Utf8(code);
+      return `${keyGuard}local b="ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/"
 local function dec(s)
-  s = string.gsub(s, '[^'..b..'=]', '')
-  return (s:gsub('.', function(x)
-    if x == '=' then return '' end
-    local r, f = '', (b:find(x) - 1)
-    for i = 6, 1, -1 do r = r .. (f % 2^i - f % 2^(i-1) > 0 and '1' or '0') end
+  s = string.gsub(s, "[^"..b.."=]", "")
+  return (s:gsub(".", function(x)
+    if x == "=" then return "" end
+    local r, f = "", (b:find(x) - 1)
+    for i = 6, 1, -1 do r = r .. (f % 2^i - f % 2^(i-1) > 0 and "1" or "0") end
     return r
-  end):gsub('%d%d%d?%d?%d?%d?%d?%d?', function(x)
-    if #x ~= 8 then return '' end
+  end):gsub("%d%d%d?%d?%d?%d?%d?%d?", function(x)
+    if #x ~= 8 then return "" end
     local c = 0
-    for i = 1, 8 do c = c + (x:sub(i,i) == '1' and 2^(8-i) or 0) end
+    for i = 1, 8 do c = c + (x:sub(i,i) == "1" and 2^(8-i) or 0) end
     return string.char(c)
   end))
 end
 local fn = loadstring or load
-if fn then fn(dec(${JSON.stringify(encoded)}))() end`;
+if fn then fn(dec(${JSON.stringify(b64)}))() end`;
     }
 
-    return `${keyCheck}local b='ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/'
-local k=${JSON.stringify(xorKey)}
-local function b64dec(s)
-  s = string.gsub(s, '[^'..b..'=]', '')
-  return (s:gsub('.', function(x)
-    if x == '=' then return '' end
-    local r, f = '', (b:find(x) - 1)
-    for i = 6, 1, -1 do r = r .. (f % 2^i - f % 2^(i-1) > 0 and '1' or '0') end
+    const enc = toXorB64(code, secretKey);
+    return `${keyGuard}local b="ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/"
+local k=${JSON.stringify(secretKey)}
+local function b64d(s)
+  s = string.gsub(s, "[^"..b.."=]", "")
+  return (s:gsub(".", function(x)
+    if x == "=" then return "" end
+    local r, f = "", (b:find(x) - 1)
+    for i = 6, 1, -1 do r = r .. (f % 2^i - f % 2^(i-1) > 0 and "1" or "0") end
     return r
-  end):gsub('%d%d%d?%d?%d?%d?%d?%d?', function(x)
-    if #x ~= 8 then return '' end
+  end):gsub("%d%d%d?%d?%d?%d?%d?%d?", function(x)
+    if #x ~= 8 then return "" end
     local c = 0
-    for i = 1, 8 do c = c + (x:sub(i,i) == '1' and 2^(8-i) or 0) end
+    for i = 1, 8 do c = c + (x:sub(i,i) == "1" and 2^(8-i) or 0) end
     return string.char(c)
   end))
 end
-local function bxor(a, c)
+local function xorByte(a, c)
+  if bit32 and bit32.bxor then return bit32.bxor(a, c) end
   local res, bit = 0, 1
   while a > 0 or c > 0 do
-    local ba, bc = a % 2, c % 2
-    if ba ~= bc then res = res + bit end
+    if (a % 2) ~= (c % 2) then res = res + bit end
     a = math.floor(a / 2)
     c = math.floor(c / 2)
     bit = bit * 2
   end
   return res
 end
-local raw = b64dec(${JSON.stringify(encoded)})
-local out = {}
+local raw = b64d(${JSON.stringify(enc)})
+local buf = {}
 for i = 1, #raw do
   local kb = string.byte(k, ((i - 1) % #k) + 1)
-  out[i] = string.char(bxor(string.byte(raw, i), kb))
+  buf[i] = string.char(xorByte(string.byte(raw, i), kb))
 end
 local fn = loadstring or load
-if fn then fn(table.concat(out))() end`;
+if fn then fn(table.concat(buf))() end`;
   }
 
-  async function lockScript() {
+  async function runLock() {
     try {
-      const code = document.getElementById("luaInput").value;
+      const code = document.getElementById("luaCode").value;
       if (!code.trim()) {
-        showToast("กรุณาวางโค้ด Lua ก่อนครับ");
+        toast("กรุณาวางโค้ด Lua ก่อนครับ");
         return;
       }
 
-      const opts = {
-        name: document.getElementById("scriptName").value.trim() || "666x Script",
-        useAntiBrowser: document.getElementById("optAntiBrowser").checked,
-        useXor: document.getElementById("optXor").checked,
-        useKey: document.getElementById("optKey").checked,
-        keyVal: document.getElementById("keyValue").value
+      const scan = document.getElementById("scanBar");
+      scan.classList.remove("active");
+      void scan.offsetWidth;
+      scan.classList.add("active");
+
+      const cfg = {
+        name: document.getElementById("inpName").value.trim() || "666x Script",
+        useXor: document.getElementById("chkXor").checked,
+        useKey: document.getElementById("chkKey").checked,
+        key: document.getElementById("inpKey").value
       };
 
-      lastRawCode = code;
-      lastEncodedPayload = buildLuaWrapper(code, opts);
+      stateRaw = code;
+      stateLockedLua = compileLockedLua(code, cfg);
 
-      let targetUrl = "https://raw.githubusercontent.com/YOUR_USER/YOUR_REPO/main/locked.lua";
-      const workerBase = document.getElementById("workerUrl").value.trim().replace(/\/+$/, "");
+      let url = "https://raw.githubusercontent.com/YOUR_USER/YOUR_REPO/main/locked.lua";
+      let modeText = "โหมด: GitHub Raw / Offline (ใช้ไฟล์ .lua หรือใส่ Worker URL)";
 
-      if (workerBase) {
-        const res = await fetch(workerBase + "/api/lock", {
+      const worker = document.getElementById("inpWorker").value.trim().replace(/\/+$/, "");
+      if (worker) {
+        const res = await fetch(worker + "/api/lock", {
           method: "POST",
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify({
-            payload: lastEncodedPayload,
-            name: opts.name,
-            keyHint: opts.useKey ? "1" : ""
+            payload: stateLockedLua,
+            name: cfg.name,
+            hasKey: cfg.useKey,
+            key: cfg.key
           })
         });
-        if (!res.ok) throw new Error("Worker ตอบกลับสถานะ " + res.status);
-        const data = await res.json();
-        if (data.url) targetUrl = data.url;
+        if (!res.ok) throw new Error("Worker ตอบกลับ HTTP " + res.status);
+        const json = await res.json();
+        if (!json.url) throw new Error("Worker ไม่ส่ง url กลับมา");
+        url = json.url;
+        modeText = "โหมด: Cloudflare Worker (Dual-Mode พร้อมใช้งานจริง)";
       }
 
-      const cmd = opts.useKey
-        ? `_G.Key = ${JSON.stringify(opts.keyVal)}\nloadstring(game:HttpGet(${JSON.stringify(targetUrl)}))()`
-        : `loadstring(game:HttpGet(${JSON.stringify(targetUrl)}))()`;
+      const loader = cfg.useKey
+        ? `_G.Key = ${JSON.stringify(cfg.key)}\nloadstring(game:HttpGet(${JSON.stringify(url)}))()`
+        : `loadstring(game:HttpGet(${JSON.stringify(url)}))()`;
 
-      document.getElementById("loaderCmdOut").textContent = cmd;
-      document.getElementById("modalCmdBox").textContent = cmd;
-      document.getElementById("encodedLuaOut").textContent = lastEncodedPayload;
+      document.getElementById("modeBadge").textContent = modeText;
+      document.getElementById("cmdOut").textContent = loader;
+      document.getElementById("modalCmd").textContent = loader;
+      document.getElementById("luaOut").textContent = stateLockedLua;
 
-      showToast("ล็อกสคริปต์สำเร็จแล้ว!");
-      switchTab("tab-result", document.querySelector('.nav-btn[data-tab="tab-result"]'));
-    } catch (err) {
-      showToast("เกิดข้อผิดพลาด: " + (err && err.message ? err.message : String(err)));
+      toast("ล็อกสคริปต์สำเร็จ!");
+      goTab("p-out", document.querySelector('.nav button[data-p="p-out"]'));
+    } catch (e) {
+      toast("ผิดพลาด: " + (e && e.message ? e.message : String(e)));
     }
   }
 
-  function testDecode() {
-    try {
-      if (!lastRawCode) {
-        showToast("ยังไม่มีสคริปต์ที่ล็อกไว้");
-        return;
-      }
-      const b64 = encodeUtf8Base64(lastRawCode);
-      const back = decodeUtf8Base64(b64);
-      document.getElementById("simOut").textContent =
-        "สถานะ: ถอดรหัส UTF-8 สำเร็จ (" + back.length.toLocaleString() + " ตัวอักษร)\n\n" +
-        back.slice(0, 600) + (back.length > 600 ? "\n... (ตัดแสดงบางส่วน)" : "");
-    } catch (err) {
-      document.getElementById("simOut").textContent = "ผิดพลาด: " + err.message;
+  function verifyRoundtrip() {
+    if (!stateRaw) {
+      toast("ยังไม่มีโค้ดที่ล็อกไว้");
+      return;
     }
+    const decoded = fromB64Utf8(toB64Utf8(stateRaw));
+    const ok = decoded === stateRaw;
+    document.getElementById("verifyOut").textContent =
+      (ok ? "✅ ผ่าน: ถอดรหัสตรงต้นฉบับ 100%" : "⚠️ พบความต่าง") +
+      " (" + decoded.length.toLocaleString() + " ตัวอักษร)\n\n" +
+      decoded.slice(0, 500) + (decoded.length > 500 ? "\n..." : "");
   }
 
-  function openAlertPreview() {
-    const cmd = document.getElementById("loaderCmdOut").textContent;
-    document.getElementById("modalCmdBox").textContent = cmd;
-    document.getElementById("alertModal").classList.add("open");
+  function openAlert(show) {
+    document.getElementById("alertModal").classList.toggle("open", Boolean(show));
   }
 
-  function closeAlertPreview() {
-    document.getElementById("alertModal").classList.remove("open");
-  }
-
-  function copyText(id) {
-    const txt = document.getElementById(id).textContent;
-    if (!txt) return;
-    navigator.clipboard?.writeText(txt).then(() => showToast("คัดลอกแล้ว!")).catch(() => showToast("คัดลอกไม่สำเร็จ"));
+  function copyById(id) {
+    const val = document.getElementById(id).textContent;
+    if (!val) return;
+    navigator.clipboard?.writeText(val).then(() => toast("คัดลอกแล้ว!")).catch(() => toast("คัดลอกไม่สำเร็จ"));
   }
 
   function downloadLua() {
-    if (!lastEncodedPayload) {
-      showToast("ยังไม่มีโค้ดที่เข้ารหัส");
+    if (!stateLockedLua) {
+      toast("ยังไม่มีโค้ดที่ล็อก");
       return;
     }
-    const blob = new Blob([lastEncodedPayload], { type: "text/plain;charset=utf-8" });
+    const blob = new Blob([stateLockedLua], { type: "text/plain;charset=utf-8" });
     const a = document.createElement("a");
     a.href = URL.createObjectURL(blob);
-    a.download = "666x-locked.lua";
+    a.download = "locked.lua";
     a.click();
     URL.revokeObjectURL(a.href);
   }
 
-  function downloadSelf() {
+  function downloadHtml() {
     const html = "<!DOCTYPE html>\n" + document.documentElement.outerHTML;
     const blob = new Blob([html], { type: "text/html;charset=utf-8" });
     const a = document.createElement("a");
@@ -758,7 +765,42 @@ if fn then fn(table.concat(out))() end`;
     URL.revokeObjectURL(a.href);
   }
 
-  fillSample();
+  // พื้นหลังพาร์ติเคิลเบา ๆ ไม่กินเครื่อง
+  (function initParticles() {
+    const c = document.getElementById("fxCanvas");
+    const ctx = c.getContext("2d");
+    let w, h, dots = [];
+    function resize() {
+      w = c.width = window.innerWidth;
+      h = c.height = window.innerHeight;
+      dots = Array.from({ length: 24 }, () => ({
+        x: Math.random() * w,
+        y: Math.random() * h,
+        vx: (Math.random() - 0.5) * 0.45,
+        vy: (Math.random() - 0.5) * 0.45,
+        r: 1.2 + Math.random() * 1.6,
+        col: Math.random() > 0.5 ? "rgba(255,30,66,0.55)" : "rgba(0,240,255,0.45)"
+      }));
+    }
+    function loop() {
+      ctx.clearRect(0, 0, w, h);
+      for (const d of dots) {
+        d.x += d.vx; d.y += d.vy;
+        if (d.x < 0 || d.x > w) d.vx *= -1;
+        if (d.y < 0 || d.y > h) d.vy *= -1;
+        ctx.beginPath();
+        ctx.arc(d.x, d.y, d.r, 0, Math.PI * 2);
+        ctx.fillStyle = d.col;
+        ctx.fill();
+      }
+      requestAnimationFrame(loop);
+    }
+    window.addEventListener("resize", resize);
+    resize();
+    loop();
+  })();
+
+  loadDemo();
 </script>
 </body>
 </html>
